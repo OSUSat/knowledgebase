@@ -1,0 +1,40 @@
+---
+layout: base.njk
+section: datasheets
+title: Datasheets & references
+crumbs: [["", "Datasheets"]]
+---
+{%- import "m.njk" as m with context -%}
+{%- set used = kb.datasheets | where("category", "datasheet") -%}
+<h1>Datasheets &amp; references</h1>
+<p class="lead">PDFs in the repo: datasheets, application notes, specs and research papers.</p>
+
+<div data-filter>
+  <div class="filters">
+    <input class="field" type="search" data-q placeholder="Part number, manufacturer, what it does, board…" aria-label="Filter datasheets">
+    {{ m.chips("cat", "Kind", kb.datasheets | facet("category", kb.build.pdf_categories)) }}
+    {{ m.chips("sub", "Subsystem", kb.datasheets | facet("subsystems", kb.subsystems), "Any") }}
+    <span class="count" data-count></span>
+  </div>
+  {%- for cat, label in kb.build.pdf_categories %}
+  {%- set items = kb.datasheets | where("category", cat) %}
+  {%- if items.length %}
+  <section class="sec" data-group>
+    {{ m.head("kind-" + cat, label + "s" if cat != "document" else "Other documents") }}
+    <div class="grid wide">{% for d in items %}{{ m.dsCard(d) }}{% endfor %}</div>
+  </section>
+  {%- endif %}
+  {%- endfor %}
+  <p class="empty" data-none hidden>No matches. The part may only have an online datasheet: check the <a href="{{ 'parts/' | rel }}">parts catalog</a>.</p>
+</div>
+
+<section class="sec">
+  {{ m.head("adding-datasheets", "Adding a datasheet") }}
+  <p>Put the PDF into the <code>documentation/datasheets/</code> folder of the board that uses it, e.g. <code>eps/v2/documentation/datasheets/</code>. Name it after the part number (<code>TPS25947.pdf</code>) and the build links it to every board that uses that part. Put application notes in <code>documentation/guides/</code>.</p>
+  {%- if kb.health.unused_datasheets.length %}
+  <details><summary>Datasheets not matched to any board part ({{ kb.health.unused_datasheets.length }})</summary>
+    <p class="small muted">Either the part isn't on a board yet, or its value in the schematic doesn't look like the file name.</p>
+    <ul>{% for id in kb.health.unused_datasheets %}{% set d = kb.datasheets | find("id", id) %}<li><a href="#{{ id }}">{{ d.name }}</a> <span class="where">{{ d.locations[0].path }}</span></li>{% endfor %}</ul>
+  </details>
+  {%- endif %}
+</section>

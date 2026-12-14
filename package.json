@@ -1,0 +1,31 @@
+{
+  "name": "osusat-knowledgebase",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generates the OSUSat knowledge base website from the cubesat repository.",
+  "type": "module",
+  "scripts": {
+    "prebuild": "python3 -m prebuild",
+    "build": "npm run prebuild && npm run site",
+    "site": "eleventy",
+    "site:file": "KB_LINKS=file eleventy",
+    "serve": "eleventy --serve",
+    "clean": "rm -rf _site generated site/_data/generated"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "@fontsource/libre-franklin": "^5.3.1",
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@google/model-viewer": "^4.4.0",
+    "markdown-it": "^15.0.3",
+    "markdown-it-anchor": "^10.1.0",
+    "markdown-it-footnote": "^4.0.0",
+    "mermaid": "^12.4.1",
+    "occt-import-js": "^0.0.23"
+  }
+}

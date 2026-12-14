@@ -1,0 +1,55 @@
+---
+layout: base.njk
+section: standards
+pagination:
+  data: kb.docs
+  size: 1
+  alias: d
+permalink: "{{ d.url }}"
+crumbs: [["standards/", "Standards & docs"]]
+eleventyComputed:
+  crumbLast: "{{ d.type_label }}"
+  title: "{{ d.title }}"
+  description: "{{ d.summary }}"
+---
+{%- import "m.njk" as m with context -%}
+{%- set r = d | renderDoc(root) -%}
+<div class="h-wrap"><h1 id="top">{{ d.title }}</h1>{{ m.cp("top", d.title) }}</div>
+<div class="badges">
+  <span class="badge">{{ d.type_label }}</span>
+  {%- if d.status != "active" %}<span class="badge {{ d.status }}">{{ d.status }}</span>{% endif %}
+  {{ m.subBadges(d.subsystems, d.program_wide) }}
+</div>
+
+<div class="doc" style="margin-top:20px">
+  <aside class="side">
+    <div class="stick">
+      <div class="panel" id="about-this-document">
+        <dl class="facts">
+          <dt>Type</dt><dd>{{ d.type_label }}</dd>
+          <dt>Status</dt><dd>{{ d.status | capitalize }}</dd>
+          {%- if d.updated %}<dt>Updated</dt><dd>{{ d.updated | niceDate }}</dd>{% endif %}
+          {%- if d.authors.length %}<dt>Authors</dt><dd>{{ d.authors | join(", ") }}</dd>{% endif %}
+          <dt>File</dt><dd><a href="{{ d.github }}"><code>{{ d.path }}</code></a></dd>
+        </dl>
+        <div class="actions" style="margin-bottom:0"><a class="btn small" href="{{ d.edit }}">Edit on GitHub</a></div>
+        {%- if d.inferred.length %}
+        <details>
+          <summary class="inferred">No header: details are inferred</summary>
+          <p class="small">This document has no metadata header, so {{ d.inferred | join(", ") }} {{ "was" if d.inferred.length == 1 else "were" }} worked out from its location and git history. Paste this at the top of the file to make it official:</p>
+          <pre class="small"><code>{{ d.suggested_header }}</code></pre>
+        </details>
+        {%- endif %}
+      </div>
+      {%- if r.toc.length > 2 %}
+      <details class="toc" open>
+        <summary>On this page</summary>
+        <ol>{% for t in r.toc %}<li class="l{{ t.level }}"><a href="#{{ t.id }}">{{ t.text }}</a></li>{% endfor %}</ol>
+      </details>
+      {%- endif %}
+    </div>
+  </aside>
+  <article class="prose">
+    {{ r.html | safe }}
+  </article>
+</div>

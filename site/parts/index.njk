@@ -1,0 +1,40 @@
+---
+layout: base.njk
+section: parts
+title: Parts catalog
+crumbs: [["", "Parts"]]
+---
+{%- import "m.njk" as m with context -%}
+{%- set kinds = { "IC": "ICs", "module": "Modules", "connector": "Connectors", "transistor": "Transistors", "diode": "Diodes & LEDs", "crystal": "Crystals", "switch": "Switches", "fuse": "Fuses", "inductor": "Inductors", "ferrite": "Ferrites", "resistor": "Resistors", "capacitor": "Capacitors", "other": "Other" } -%}
+<h1>Parts catalog</h1>
+<p class="lead">Every component used by boards. See where a part is used and open its datasheet</p>
+
+<div data-filter>
+  <div class="filters">
+    <input class="field" type="search" data-q placeholder="Part number, value, description, board, reference…" aria-label="Filter parts">
+    {{ m.chips("kind", "Kind", kb.parts | facet("kind", kinds)) }}
+    {{ m.chips("sub", "Subsystem", kb.parts | facet("subsystems", kb.subsystems), "Any") }}
+    <div class="row"><label class="toggle"><input type="checkbox" data-toggle="minor"> Show resistors, capacitors and other passives</label><span class="count" data-count></span></div>
+  </div>
+  <div class="scroll table-wrap">
+  <table class="stack">
+    <thead><tr><th>Part</th><th>What it is</th><th>Used on</th><th class="num">Qty</th><th>Datasheet</th><th></th></tr></thead>
+    <tbody>
+    {%- for p in kb.parts %}
+      <tr id="{{ p.id }}" data-item data-kind="{{ p.kind }}" data-sub="{{ p.subsystems | join(' ') }}" data-minor="{{ '1' if p.minor else '0' }}"
+          data-text="{{ p.name }} {{ p.mpn }} {{ p.manufacturer }} {{ p.description }} {{ p.footprints | join(' ') }} {% for b in p.boards %}{{ b.title }} {{ b.refs | join(' ') }} {% endfor %}">
+        <td class="lead-cell"><b>{{ p.name }}</b>{% if p.mpn and p.mpn != p.name %}<br><span class="small muted">{{ p.mpn }}</span>{% endif %}{% if p.manufacturer %}<br><span class="small muted">{{ p.manufacturer }}</span>{% endif %}</td>
+        <td data-l="What it is">{{ p.description }}{% if p.footprints.length %}<br><span class="small muted">{{ p.footprints | take(2) | join(", ") }}</span>{% endif %}</td>
+        <td data-l="Used on">{% for b in p.boards %}<a href="{{ b.url | rel }}#bom-{{ b.refs[0] | slug }}">{{ b.title }}</a> <span class="refs">{{ b.refs | refs(6) }}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+        <td data-l="Qty" class="num">{{ p.qty }}</td>
+        <td data-l="Datasheet">{% set dss = p.datasheets | byIds(kb.datasheets) %}{% for d in dss %}<a href="{{ d.href | rel }}">PDF</a> · <a href="{{ 'datasheets/' | rel }}#{{ d.id }}">info</a>{% if not loop.last %}<br>{% endif %}{% endfor %}
+          {%- if not dss.length and p.datasheet_url %}<a href="{{ p.datasheet_url }}">Online ↗</a>{% endif %}
+          {%- if p.lcsc %}{% if dss.length or p.datasheet_url %}<br>{% endif %}<a href="https://www.lcsc.com/product-detail/{{ p.lcsc }}.html">LCSC {{ p.lcsc }}</a>{% endif %}</td>
+        <td class="cp-cell">{{ m.cp(p.id, p.name) }}</td>
+      </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="empty" data-none hidden>No parts match. Passives are hidden unless you tick the box above.</p>
+</div>

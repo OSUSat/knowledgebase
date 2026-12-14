@@ -1,0 +1,50 @@
+---
+layout: base.njk
+section: work
+title: Find work
+crumbs: [["", "Find work"]]
+---
+{%- import "m.njk" as m with context -%}
+{%- set open = kb.issues | where("is_pr", false) -%}
+{%- set goodFirst = open | where("good_first", true) -%}
+{%- set reviews = kb.issues | where("design_review", true) | where("good_first", false) -%}
+{%- set rest = open | where("good_first", false) | where("design_review", false) -%}
+{%- set prs = kb.issues | where("is_pr", true) | where("design_review", false) -%}
+<h1>Find work</h1>
+<p class="lead">Issues on GitHub, sorted by subsystems so you can find a place to jump in. Reach out to the Subsystem delegate for the work you choose</p>
+{%- if kb.build.issues_fetched %}
+<p class="small muted">Issues as of {{ kb.build.issues_fetched | replace("T", " ") | replace("Z", " UTC") }}. <a href="{{ kb.build.repo_url }}/issues">Open the full list on GitHub</a> · <a href="{{ kb.build.new_issue }}">Open a new issue</a></p>
+{%- else %}
+<div class="empty"><p>Issues weren't fetched in this build. <a href="{{ kb.build.repo_url }}/issues">See them on GitHub</a>.</p></div>
+{%- endif %}
+
+<div data-filter>
+  <div class="filters">
+    <input class="field" type="search" data-q placeholder="Filter issues…" aria-label="Filter issues">
+    {{ m.chips("sub", "Subsystem", kb.issues | facet("subsystems", kb.subsystems), "Any") }}
+    <span class="count" data-count></span>
+  </div>
+
+  <section class="sec" data-group>
+    {{ m.head("good-first-issues", "Good first issues") }}
+    <p class="muted">Meant for newcomers. A great way to learn how the team works.</p>
+    <ul class="list">{% for i in goodFirst %}{{ m.issueRow(i) }}{% endfor %}</ul>
+  </section>
+
+  <section class="sec" data-group>
+    {{ m.head("design-reviews", "Waiting for design review") }}
+    <p class="muted">Check your work using the <a href="{{ 'standards/' | rel }}">standards and checklists</a>.</p>
+    <ul class="list">{% for i in reviews %}{{ m.issueRow(i) }}{% endfor %}</ul>
+  </section>
+
+  <section class="sec" data-group>
+    {{ m.head("other-issues", "Other open issues") }}
+    <ul class="list">{% for i in rest %}{{ m.issueRow(i) }}{% endfor %}</ul>
+  </section>
+
+  <section class="sec" data-group>
+    {{ m.head("pull-requests", "Open pull requests") }}
+    <ul class="list">{% for i in prs %}{{ m.issueRow(i) }}{% endfor %}</ul>
+  </section>
+  <p class="empty" data-none hidden>Nothing matches. Try another subsystem or fewer words.</p>
+</div>

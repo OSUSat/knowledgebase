@@ -1,0 +1,14 @@
+---
+layout: base.njk
+section: search
+title: Search
+crumbs: [["", "Search"]]
+---
+<div id="search-page">
+  <h1>Search</h1>
+  <form class="filters" onsubmit="return false" role="search">
+    <label class="sr" for="q-page">Search everything</label>
+    <input id="q-page" class="field" type="search" placeholder="Search documents, sections, boards, parts, datasheets, issues…" enterkeyhint="search">
+  </form>
+  <div id="search-results"><p class="muted">Results show up as you type. Every result links straight to the section, part or file it found.</p></div>
+</div>

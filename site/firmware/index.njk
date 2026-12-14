@@ -1,0 +1,30 @@
+---
+layout: base.njk
+section: firmware
+title: Firmware
+crumbs: [["", "Firmware"]]
+---
+{%- import "m.njk" as m with context -%}
+<h1>Firmware</h1>
+<p class="lead">Firmware projects found in the repo: any <code>firmware/</code> folder with a build file. Design guidance lives in the <a href="{{ 'standards/' | rel }}">standards</a>, starting with the firmware service checklist.</p>
+
+{%- for f in kb.firmware %}
+<section class="sec" id="{{ f.id }}">
+  <div class="sec-head"><h2>{{ f.title }}</h2>{{ m.cp(f.id, f.title) }}</div>
+  <div class="badges">{{ m.subBadges(f.subsystems) }}{% if f.build %}<span class="badge">{{ f.build }}</span>{% endif %}{% if f.has_tests %}<span class="badge good">Has tests</span>{% endif %}</div>
+  <div class="stats">
+    <div><b>{{ f.source_files }}</b><span>source files</span></div>
+    <div><b>{{ f.modules.length }}</b><span>top-level modules</span></div>
+    {%- if f.updated %}<div><b>{{ f.updated | niceDate }}</b><span>last change</span></div>{% endif %}
+  </div>
+  <div class="actions">
+    {%- if f.readme %}<a class="btn primary" href="{{ f.readme | rel }}">Read the README</a>{% endif %}
+    {%- if f.api_docs %}<a class="btn" href="{{ f.api_docs | rel }}">API reference (Doxygen)</a>{% endif %}
+    <a class="btn" href="{{ f.github }}">Source on GitHub</a>
+  </div>
+  {%- if f.doxyfile and not f.api_docs %}<p class="small muted">A Doxyfile exists (<code>{{ f.doxyfile }}</code>); API docs are generated when the site is built with Doxygen installed.</p>{% endif %}
+  {%- if f.modules.length %}<p class="small">Modules: {% for mod in f.modules %}<a href="{{ kb.build.repo_url }}/tree/{{ kb.build.branch }}/{{ f.path }}/{{ mod }}"><code>{{ mod }}</code></a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</section>
+{%- else %}
+<div class="empty"><p>No firmware projects found.</p></div>
+{%- endfor %}

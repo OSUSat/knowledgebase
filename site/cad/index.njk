@@ -1,0 +1,54 @@
+---
+layout: base.njk
+section: cad
+title: CAD
+crumbs: [["", "CAD"]]
+---
+{%- import "m.njk" as m with context -%}
+{%- macro cadCard(c) -%}
+<article class="card" id="{{ c.id }}">
+  <div class="top-row"><h3>{{ c.name }}</h3></div>
+  <div class="viewer">
+    {%- if c.glb %}
+    <div class="start"><button class="btn" data-load-model="{{ c.glb.url | rel }}" data-alt="{{ c.name }}" data-orbit="35deg 65deg auto">View in 3D · {{ c.glb.size }}</button></div>
+    {%- elif c.too_big %}<p class="start small muted">Too large to preview ({{ c.size }}). Download the STEP file instead.</p>
+    {%- else %}<p class="start small muted">No preview available.</p>{% endif %}
+  </div>
+  <div class="meta">{{ "Component model" if c.kind == "component" else "Mechanical part" }} · STEP {{ c.size }} · <a href="{{ c.download }}">Download</a></div>
+  <div class="where">{% for l in c.locations %}<a href="{{ l.github }}">{{ l.path }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}</div>
+  {{ m.cp(c.id, c.name) }}
+</article>
+{%- endmacro -%}
+{%- set mech = kb.cad | where("kind", "mechanical") -%}
+{%- set comps = kb.cad | where("kind", "component") -%}
+{%- set boards = kb.boards | where("kind", "board") -%}
+<h1>CAD</h1>
+<p class="lead">STEP models in the repo, converted so you can look at them in the browser. You can also find board models on each board's page.</p>
+
+<section class="sec">
+  {{ m.head("mechanical", "Mechanical parts") }}
+  {%- if mech.length %}
+  <div class="grid wide">{% for c in mech %}{{ cadCard(c) }}{% endfor %}</div>
+  {%- else %}
+  <div class="empty">
+    <p><b>No CAD in the repo yet.</b> Structures parts should be imported to GitHub.</p>
+    <p>Commit STEP exports under <code>structures/</code> (for example <code>structures/battery_sled/bottom_plate.step</code>) and they'll show up here with a 3D preview, linked from the Structures subsystem page. Large files work best with Git LFS.</p>
+  </div>
+  {%- endif %}
+</section>
+
+<section class="sec">
+  {{ m.head("boards-3d", "Board models") }}
+  <ul class="list">
+  {%- for b in boards %}{% if b.glb %}
+    <li id="cad-{{ b.slug }}"><div class="t"><a href="{{ b.url | rel }}#model">{{ b.title }}</a></div><div class="meta"><span>Interactive 3D · {{ b.glb.size }}</span>{% if b.step_export %}<a href="{{ b.step_export.url }}">STEP</a>{% endif %}</div>{{ m.cp("cad-" + b.slug, b.title + " model") }}</li>
+  {%- endif %}{% endfor %}
+  </ul>
+</section>
+
+<section class="sec">
+  {{ m.head("component-models", "Component models") }}
+  <p class="muted">3D models of parts used by footprints (connectors, ICs, modules).</p>
+  <div class="grid wide">{% for c in comps %}{{ cadCard(c) }}{% endfor %}</div>
+</section>
+

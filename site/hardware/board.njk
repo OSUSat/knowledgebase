@@ -1,0 +1,145 @@
+---
+layout: base.njk
+section: hardware
+pagination:
+  data: kb.boards
+  size: 1
+  alias: b
+permalink: "{{ b.url }}"
+crumbs: [["hardware/", "Hardware"]]
+eleventyComputed:
+  crumbLast: "{{ b.title }}"
+  title: "{{ b.title }}"
+  description: "KiCad project {{ b.dir }}: renders, schematics and bill of materials."
+---
+{%- import "m.njk" as m with context -%}
+{%- set sub = kb.subsystems | find("key", b.subsystem) -%}
+<div class="h-wrap"><h1 id="top">{{ b.title }}</h1>{{ m.cp("top", b.title) }}</div>
+<div class="badges">
+  {%- if b.kind == "subsheet" %}<span class="badge">Reusable schematic block</span>{% elif b.kind == "template" %}<span class="badge">Template</span>{% else %}<span class="badge">Board</span>{% endif %}
+  {%- if b.version %}<span class="badge">{{ b.version }}</span>{% endif %}
+  {{ m.subBadges(b.subsystems) }}
+</div>
+<div class="actions">
+  <a class="btn" href="{{ b.github }}">Open folder on GitHub</a>
+  {%- if b.schematic_pdf %}<a class="btn" href="{{ b.schematic_pdf.url | rel }}">Schematic PDF · {{ b.schematic_pdf.size }}</a>{% endif %}
+  {%- if b.step_export %}<a class="btn" href="{{ b.step_export.url }}">STEP model</a>{% endif %}
+</div>
+
+<div class="stats">
+  {%- if b.stats.width_mm %}<div><b>{{ b.stats.width_mm }} × {{ b.stats.height_mm }}</b><span>mm outline</span></div>{% endif %}
+  {%- if b.stats.layers %}<div><b>{{ b.stats.layers }}</b><span>copper layers</span></div>{% endif %}
+  {%- if b.stats.thickness_mm %}<div><b>{{ b.stats.thickness_mm }}</b><span>mm thick</span></div>{% endif %}
+  {%- if b.part_count %}<div><b>{{ b.part_count }}</b><span>components</span></div><div><b>{{ b.unique_parts }}</b><span>unique parts</span></div>{% endif %}
+  {%- if b.schematics.length %}<div><b>{{ b.schematics.length }}</b><span>schematic sheets</span></div>{% endif %}
+  {%- if b.updated %}<div><b>{{ b.updated | niceDate }}</b><span>last change</span></div>{% endif %}
+</div>
+
+<nav class="jump sticky" aria-label="On this page">
+  {%- if b.renders.length %}<a href="#renders">Renders</a>{% endif %}
+  {%- if b.glb %}<a href="#model">3D</a>{% endif %}
+  {%- if b.schematics.length %}<a href="#schematics">Schematics</a>{% endif %}
+  {%- if b.bom.length %}<a href="#datasheets">Datasheets</a><a href="#bom">Bill of materials</a>{% endif %}
+  <a href="#files">Files</a>
+</nav>
+
+{%- if b.renders.length %}
+<section class="sec">
+  {{ m.head("renders", "Renders") }}
+  <div class="gallery" id="gal" tabindex="0" aria-label="Board renders">
+  {%- for r in b.renders %}
+    <figure id="render-{{ r.name }}">
+      <a href="{{ r.url | rel }}"><img src="{{ r.url | rel }}" alt="{{ b.title }}, {{ r.label | lower }} view" width="{{ r.width }}" height="{{ r.height }}" {% if not loop.first %}loading="lazy"{% endif %}></a>
+      <figcaption>{{ r.label }}{{ m.cp("render-" + r.name, r.label + " render") }}</figcaption>
+    </figure>
+  {%- endfor %}
+  </div>
+  {%- if b.renders.length > 1 %}<div class="gallery-nav" data-for="gal"><button class="btn small" data-dir="-1" aria-label="Previous render">←</button><button class="btn small" data-dir="1" aria-label="Next render">→</button></div>{% endif %}
+</section>
+{%- elif b.has_pcb %}
+<section class="sec"><div class="empty" id="renders"><p>No renders for this board in this build. The build machine needs <code>kicad-cli</code>.</p></div></section>
+{%- endif %}
+
+{%- if b.glb %}
+<section class="sec">
+  {{ m.head("model", "Interactive 3D") }}
+  <div class="viewer">
+    <div class="start">
+      {%- if b.poster %}<img src="{{ b.poster | rel }}" alt="">{% endif %}
+      <button class="btn primary" data-load-model="{{ b.glb.url | rel }}" data-alt="{{ b.title }} 3D model">View in 3D · {{ b.glb.size }}</button>
+      <p class="small muted">Drag to rotate, pinch or scroll to zoom.</p>
+    </div>
+  </div>
+</section>
+{%- endif %}
+
+{%- if b.schematics.length %}
+<section class="sec">
+  {{ m.head("schematics", "Schematics") }}
+  <p class="muted small">Tap a sheet to open it full size; it's a vector file, so zoom as far as you like.</p>
+  <div class="sheets">
+  {%- for s in b.schematics %}
+    <div class="sheet" id="{{ s.id }}">
+      <a class="open" href="{{ s.url | rel }}">
+        {%- if s.thumb %}<img src="{{ s.thumb | rel }}" alt="" loading="lazy" width="720" height="509">{% endif %}
+        <div class="name">{{ s.name }}{% if s.path and s.path != s.name %}<small>{{ s.path }}</small>{% endif %}</div>
+      </a>
+      {{ m.cp(s.id, s.name + " sheet") }}
+    </div>
+  {%- endfor %}
+  </div>
+</section>
+{%- endif %}
+
+{%- if b.bom.length %}
+<section class="sec">
+  {{ m.head("datasheets", "Datasheets for this board") }}
+  {%- set boardDs = kb.datasheets | boardDatasheets(b.slug) %}
+  {%- if boardDs.length %}
+  <div class="grid wide">{% for d in boardDs %}{{ m.dsCard(d, true) }}{% endfor %}</div>
+  {%- else %}<div class="empty"><p>No datasheets match parts on this board.</p></div>{% endif %}
+  {%- set webOnly = b.bom | webOnlyParts %}
+  {%- if webOnly.length %}
+  <details><summary>Online datasheets from the schematic ({{ webOnly.length }})</summary>
+    <ul>{% for r in webOnly %}<li><a href="{{ r.datasheet }}">{{ r.value }}</a> <span class="refs">{{ r.refs | refs(8) }}</span></li>{% endfor %}</ul>
+  </details>
+  {%- endif %}
+</section>
+
+<section class="sec" data-filter>
+  {{ m.head("bom", "Bill of materials") }}
+  <div class="filters">
+    <input class="field" type="search" data-q placeholder="Filter by reference, value or footprint…" aria-label="Filter bill of materials">
+    <div class="row"><label class="toggle"><input type="checkbox" data-toggle="minor" checked> Show resistors, capacitors and other passives</label><span class="count" data-count></span></div>
+  </div>
+  <div class="scroll table-wrap">
+  <table class="stack">
+    <thead><tr><th>Refs</th><th>Value</th><th>Description</th><th>Footprint</th><th class="num">Qty</th><th>Links</th><th></th></tr></thead>
+    <tbody>
+    {%- for r in b.bom %}{% set rid = "bom-" + (r.refs[0] | slug) %}
+      <tr id="{{ rid }}" data-item data-minor="{{ '1' if r.kind in ['resistor','capacitor','inductor','ferrite','test point','jumper','mounting hole','graphic','net tie','fiducial'] else '0' }}" data-text="{{ r.refs | join(' ') }} {{ r.value }} {{ r.description }} {{ r.footprint }} {{ r.mpn }} {{ r.manufacturer }}">
+        <td class="lead-cell refs-cell"><span class="refs">{{ r.refs | refs(10) }}</span></td>
+        <td data-l="Value"><b>{% if r.part_id %}<a href="{{ 'parts/' | rel }}#{{ r.part_id }}">{{ r.value }}</a>{% else %}{{ r.value }}{% endif %}</b>{% if r.mpn and r.mpn != r.value %}<br><span class="small muted">{{ r.mpn }}</span>{% endif %}{% if r.dnp %} <span class="badge draft">DNP</span>{% endif %}</td>
+        <td data-l="Description">{{ r.description }}</td>
+        <td data-l="Footprint"><span class="small">{{ r.footprint }}</span></td>
+        <td data-l="Qty" class="num">{{ r.qty }}</td>
+        <td data-l="Links">{% set dss = r.datasheets | byIds(kb.datasheets) %}{% for d in dss %}<a href="{{ d.href | rel }}">Datasheet</a> {% endfor %}{% if not dss.length and r.datasheet and r.datasheet.startsWith("http") %}<a href="{{ r.datasheet }}">Datasheet ↗</a> {% endif %}{% if r.lcsc %}<a href="https://www.lcsc.com/product-detail/{{ r.lcsc }}.html">LCSC</a>{% endif %}</td>
+        <td class="cp-cell">{{ m.cp(rid, r.refs[0]) }}</td>
+      </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="empty" data-none hidden>No parts match.</p>
+</section>
+{%- endif %}
+
+<section class="sec">
+  {{ m.head("files", "Files") }}
+  <ul>
+    <li>Project: <a href="{{ kb.build.repo_url }}/blob/{{ kb.build.branch }}/{{ b.pro }}"><code>{{ b.pro }}</code></a></li>
+    {%- if b.step_export %}<li>STEP export: <a href="{{ b.step_export.url }}"><code>{{ b.step_export.path }}</code></a></li>{% endif %}
+    {%- if b.glb %}<li>3D model (glTF): <a href="{{ b.glb.url | rel }}">board.glb</a> · {{ b.glb.size }}</li>{% endif %}
+  </ul>
+  {%- if sub %}<p>Questions about this board? Ask the <a href="{{ sub.url | rel }}#delegates">{{ sub.short }} delegates</a>.</p>{% endif %}
+</section>

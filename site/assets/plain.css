@@ -1,0 +1,98 @@
+/* "Plain" look: the same pages with almost everything decorative removed.
+   Applies to <html data-look="plain">, and is the base that "text" builds on. */
+:root:is([data-look=plain], [data-look=text]) {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 0;
+  --wide: 1040px;
+  --panel: light-dark(#f7f7f7, #1b1b1b);
+  --chip: light-dark(#f0f0f0, #262626);
+  --line: light-dark(#e2e2e2, #333);
+  --ink: light-dark(#111, #eee);
+  --soft: light-dark(#666, #999);
+  --bg: light-dark(#fff, #121212);
+  --link: light-dark(#0b57d0, #8ab4f8);
+  --accent: light-dark(#d73f09, #ff7a3d);
+}
+:is([data-look=plain], [data-look=text]) body { font-size: 16px; line-height: 1.55; }
+:is([data-look=plain], [data-look=text]) h1 { font-weight: 700; font-size: clamp(26px, 4vw, 34px); letter-spacing: 0; }
+:is([data-look=plain], [data-look=text]) h2 { font-weight: 700; font-size: 21px; }
+:is([data-look=plain], [data-look=text]) h3 { font-size: 17px; }
+:is([data-look=plain], [data-look=text]) .lead { font-size: 17px; }
+
+/* header + nav: no dark band, just text on white */
+:is([data-look=plain], [data-look=text]) .top { background: var(--bg); color: var(--ink); border-bottom: 1px solid var(--line); }
+:is([data-look=plain], [data-look=text]) .brand { color: var(--ink); font-weight: 700; font-size: 17px; }
+:is([data-look=plain], [data-look=text]) .brand .mark { display: none; }
+:is([data-look=plain], [data-look=text]) .brand span { color: var(--soft); font-weight: 400; }
+:is([data-look=plain], [data-look=text]) .nav { background: var(--bg); border-top: 0; border-bottom: 1px solid var(--line); }
+:is([data-look=plain], [data-look=text]) .nav .in { padding: 0 16px; gap: 18px; }
+:is([data-look=plain], [data-look=text]) .nav a { color: var(--soft); padding: 9px 0; border-bottom-width: 2px; font-size: 15px; }
+:is([data-look=plain], [data-look=text]) .nav a:hover { color: var(--ink); }
+:is([data-look=plain], [data-look=text]) .nav a[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* search */
+:is([data-look=plain], [data-look=text]) .search input, :is([data-look=plain], [data-look=text]) .field { border-radius: 4px; background-color: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+:is([data-look=plain], [data-look=text]) .search input::placeholder { color: var(--soft); }
+:is([data-look=plain], [data-look=text]) .hero .search input { border: 1px solid var(--soft); font-size: 17px; min-height: 48px; }
+:is([data-look=plain], [data-look=text]) .results { border-radius: 4px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.15); }
+:is([data-look=plain], [data-look=text]) .results mark, :is([data-look=plain], [data-look=text]) .hit mark { background: light-dark(#fff3a8, #4d4410); }
+
+/* boxes become plain rows */
+:is([data-look=plain], [data-look=text]) .card { border: 0; border-top: 1px solid var(--line); padding: 12px 0 4px; background: none; }
+:is([data-look=plain], [data-look=text]) .card .cp { right: 0; }
+:is([data-look=plain], [data-look=text]) .card.pic { border-top: 0; padding: 0; }
+:is([data-look=plain], [data-look=text]) .card.pic .img { border: 1px solid var(--line); }
+:is([data-look=plain], [data-look=text]) .card.pic .body { padding: 10px 0 6px; }
+:is([data-look=plain], [data-look=text]) .card.pic .cp { background: var(--bg); right: 8px; border-radius: 3px; }
+:is([data-look=plain], [data-look=text]) .grid { gap: 8px 28px; }
+:is([data-look=plain], [data-look=text]) .panel { background: none; border-left: 2px solid var(--line); padding: 4px 0 4px 16px; }
+:is([data-look=plain], [data-look=text]) .note { background: none; border-left-width: 2px; border-left-color: var(--soft); padding: 4px 0 4px 16px; }
+:is([data-look=plain], [data-look=text]) .empty { border-style: solid; border-width: 0 0 0 2px; padding: 4px 0 4px 16px; }
+:is([data-look=plain], [data-look=text]) pre { border-radius: 0; }
+:is([data-look=plain], [data-look=text]) code { border-radius: 2px; }
+:is([data-look=plain], [data-look=text]) .sec { margin-top: 36px; }
+:is([data-look=plain], [data-look=text]) .sec-head { border-bottom-width: 1px; }
+:is([data-look=plain], [data-look=text]) .sec-head h2 { font-size: 20px; }
+
+/* pills -> small text labels */
+:is([data-look=plain], [data-look=text]) .badge { border-radius: 3px; background: none; border: 1px solid var(--line); color: var(--soft); padding: 3px 6px; font-size: 12.5px; }
+:is([data-look=plain], [data-look=text]) a.badge { color: var(--link); }
+:is([data-look=plain], [data-look=text]) a.badge:hover { background: var(--chip); }
+:is([data-look=plain], [data-look=text]) .badge.draft { color: var(--warn); }
+:is([data-look=plain], [data-look=text]) .badge.good { color: var(--ok); }
+:is([data-look=plain], [data-look=text]) .badge.review, :is([data-look=plain], [data-look=text]) .badge.pr { color: var(--ink); }
+:is([data-look=plain], [data-look=text]) .btn { border-radius: 4px; font-weight: 500; border-color: var(--line); min-height: 40px; }
+:is([data-look=plain], [data-look=text]) .btn:hover { background: var(--chip); color: var(--ink); border-color: var(--ink); }
+:is([data-look=plain], [data-look=text]) .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+:is([data-look=plain], [data-look=text]) .chip { border-radius: 4px; }
+:is([data-look=plain], [data-look=text]) .chip[aria-pressed=true] { background: var(--ink); }
+:is([data-look=plain], [data-look=text]) .jump a { background: none; padding: 4px 8px 4px 0; color: var(--link); border-radius: 0; }
+:is([data-look=plain], [data-look=text]) .jump a:hover { background: none; text-decoration: underline; }
+:is([data-look=plain], [data-look=text]) .stats b { font-size: 20px; font-weight: 700; }
+:is([data-look=plain], [data-look=text]) th { border-bottom-width: 1px; }
+:is([data-look=plain], [data-look=text]) details > summary::before { color: var(--soft); }
+
+/* home */
+:is([data-look=plain], [data-look=text]) .tasks { gap: 4px 24px; }
+:is([data-look=plain], [data-look=text]) .tasks a { background: none; padding: 6px 0; color: var(--link); font-weight: 500; border-radius: 0; }
+:is([data-look=plain], [data-look=text]) .tasks a:hover { background: none; text-decoration: underline; }
+:is([data-look=plain], [data-look=text]) .hero h1 { font-size: clamp(28px, 4.4vw, 40px); }
+
+/* people */
+:is([data-look=plain], [data-look=text]) .person { border: 0; padding: 0; border-radius: 0; }
+:is([data-look=plain], [data-look=text]) .avatar { background: var(--chip); color: var(--ink); font-weight: 600; width: 32px; height: 32px; }
+
+/* graph: monochrome */
+:is([data-look=plain], [data-look=text]) .graph .node rect { stroke-width: 1.5; rx: 4; }
+:is([data-look=plain], [data-look=text]) .graph .node text { font-weight: 500; }
+:is([data-look=plain], [data-look=text]) .graph .node.here rect { fill: var(--ink); stroke: var(--ink); }
+:is([data-look=plain], [data-look=text]) .graph .node.here text { fill: var(--bg); }
+
+/* hardware */
+:is([data-look=plain], [data-look=text]) .gallery figure, :is([data-look=plain], [data-look=text]) .viewer { border: 1px solid var(--line); }
+:is([data-look=plain], [data-look=text]) .gallery figcaption { border-radius: 3px; }
+:is([data-look=plain], [data-look=text]) .sheet { border-radius: 0; }
+
+/* copy-link buttons stay, quieter */
+:is([data-look=plain], [data-look=text]) .cp:hover, :is([data-look=plain], [data-look=text]) *:hover > .cp, :is([data-look=plain], [data-look=text]) .h-wrap:hover .cp { color: var(--ink); }
+:is([data-look=plain], [data-look=text]) .toast { border-radius: 4px; }

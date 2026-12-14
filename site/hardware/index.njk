@@ -1,0 +1,34 @@
+---
+layout: base.njk
+section: hardware
+title: Hardware
+crumbs: [["", "Hardware"]]
+---
+{%- import "m.njk" as m with context -%}
+{%- set boards = kb.boards | where("kind", "board") -%}
+{%- set shared = kb.boards | where("kind", "subsheet") -%}
+{%- set templates = kb.boards | where("kind", "template") -%}
+<h1>Hardware</h1>
+<p class="lead">KiCad projects with 3D views, schematic sheets, the bill of materials and the datasheets for its parts.</p>
+
+<div data-filter>
+  <div class="filters">
+    <input class="field" type="search" data-q placeholder="Filter boards…" aria-label="Filter boards">
+    {{ m.chips("sub", "Subsystem", kb.boards | facet("subsystems", kb.subsystems), "Any") }}
+  </div>
+  <section class="sec" data-group>
+    {{ m.head("boards", "Boards") }}
+    <div class="grid">{% for b in boards %}{{ m.boardCard(b) }}{% endfor %}</div>
+  </section>
+  <section class="sec" data-group>
+    {{ m.head("shared-blocks", "Reusable schematic blocks") }}
+    <p class="muted">Sub-sheets in <code>shared/kicad/subsheets</code> that you can pull in.</p>
+    <div class="grid">{% for b in shared %}{{ m.boardCard(b) }}{% endfor %}</div>
+  </section>
+  <section class="sec" data-group>
+    {{ m.head("templates", "Templates") }}
+    <p class="muted">Start a new board from these</p>
+    <div class="grid">{% for b in templates %}{{ m.boardCard(b) }}{% endfor %}</div>
+  </section>
+  <p class="empty" data-none hidden>No boards match.</p>
+</div>

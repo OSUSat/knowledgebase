@@ -1,0 +1,162 @@
+/* "Text" look: a dark, hypertext-style page in the spirit of small personal
+   sites. System font, plain blue links without underlines, a thin rule under
+   each section label, dense rows, no boxes. Always dark.
+   Builds on plain.css. Applies to <html data-look="text">. */
+:root[data-look=text] {
+  color-scheme: dark;
+  --bg: #121212;
+  --ink: #d6d6d6;
+  --soft: #8c8c8c;
+  --line: #2e2e2e;
+  --rule: #6a6a6a;
+  --panel: #121212;
+  --chip: #1c1c1c;
+  --link: #8ab4ff;
+  --accent: #ff7b72;
+  --ok: #7ee787;
+  --warn: #e3b341;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --wide: 900px;
+}
+[data-look=text] body { font-size: 15px; line-height: 1.55; }
+[data-look=text] a { color: var(--link); text-decoration: none; }
+[data-look=text] a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+[data-look=text] h1 { font-size: 22px; font-weight: 500; letter-spacing: 0; margin: 0.4em 0 0.3em; }
+[data-look=text] h2 { font-size: 15px; font-weight: 500; }
+[data-look=text] h3, [data-look=text] h4 { font-size: 15px; font-weight: 500; }
+[data-look=text] .lead { font-size: 15px; color: var(--soft); }
+[data-look=text] .small, [data-look=text] .meta { font-size: 13px; }
+[data-look=text] ::selection { background: #2a3b5c; }
+[data-look=text] :focus-visible { outline: 1px dashed var(--link); outline-offset: 2px; border-radius: 0; }
+
+/* header: title, search, then the nav as wrapped inline links */
+[data-look=text] .top { border-bottom: 0; }
+[data-look=text] .top .in { padding-top: 28px; padding-bottom: 4px; }
+[data-look=text] .brand { font-weight: 400; font-size: 19px; color: var(--ink); }
+[data-look=text] .brand span { color: var(--soft); }
+[data-look=text] .nav { border-bottom: 0; }
+[data-look=text] .nav .in { flex-wrap: wrap; gap: 0 10px; overflow: visible; border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin: 0 auto; width: calc(100% - 32px); max-width: calc(var(--wide) - 32px); padding-left: 0; padding-right: 0; }
+[data-look=text] .nav a { color: var(--link); padding: 1px 0; border: 0; font-size: 15px; }
+[data-look=text] .nav a:hover { color: var(--link); text-decoration: underline; }
+[data-look=text] .nav a[aria-current] { color: var(--accent); font-weight: 400; }
+[data-look=text] .search input, [data-look=text] .field { border-radius: 0; border: 1px solid var(--line); background-color: var(--bg); font-size: 15px; min-height: 38px; }
+[data-look=text] .search input:focus, [data-look=text] .field:focus { border-color: var(--rule); outline: none; }
+[data-look=text] .hero .search input { border: 1px solid var(--rule); font-size: 15px; min-height: 42px; }
+[data-look=text] .results { border-radius: 0; box-shadow: none; border-color: var(--rule); }
+[data-look=text] .results a { color: var(--link); }
+[data-look=text] .results .k, [data-look=text] .results .x { color: var(--soft); }
+[data-look=text] .results mark, [data-look=text] .hit mark { background: #3a3220; }
+[data-look=text] .crumbs { font-size: 13px; }
+[data-look=text] .crumbs a { color: var(--link); text-decoration: none; }
+[data-look=text] .foot { border-top: 0; font-size: 13px; }
+[data-look=text] .foot .in { border-top: 1px solid var(--rule); width: calc(100% - 32px); max-width: calc(var(--wide) - 32px); padding-left: 0; padding-right: 0; }
+
+/* section labels: small, medium weight, with a rule underneath */
+[data-look=text] .sec { margin-top: 32px; }
+[data-look=text] .sec-head { border-bottom: 1px solid var(--rule); padding-bottom: 2px; margin-bottom: 10px; }
+[data-look=text] .sec-head h2 { font-size: 15px; font-weight: 500; }
+[data-look=text] .sec-head .more { font-size: 13px; }
+[data-look=text] .prose h2 { font-size: 17px; border-bottom-color: var(--rule); }
+[data-look=text] .prose .h-wrap:has(h2) { border-bottom-color: var(--rule); }
+[data-look=text] .prose h3 { font-size: 15px; }
+[data-look=text] .prose { font-size: 15px; max-width: 72ch; }
+
+/* rows instead of cards */
+[data-look=text] .grid { gap: 14px 28px; }
+[data-look=text] .card { border: 0; padding: 0 30px 0 0; gap: 2px; }
+[data-look=text] .card.pic { padding: 0; }
+[data-look=text] .card .cp { top: -3px; right: 0; }
+[data-look=text] .card.pic .cp { top: 8px; right: 8px; background: var(--bg); opacity: 0.7; }
+[data-look=text] .card h3 { font-size: 15px; font-weight: 400; }
+[data-look=text] .card h3 a { color: var(--link); }
+[data-look=text] .card h3 a:hover { color: var(--link); }
+[data-look=text] .card p { font-size: 14px; }
+[data-look=text] .card .meta { margin-top: 0; }
+[data-look=text] .card.pic .img, [data-look=text] .gallery figure, [data-look=text] .viewer, [data-look=text] .sheet { border: 1px solid var(--line); border-radius: 0; background: #181818; }
+[data-look=text] .card.pic .body { padding: 6px 0 0; }
+[data-look=text] .list { border-top: 0; }
+[data-look=text] .list > li { border-bottom: 0; padding: 5px 36px 5px 0; }
+[data-look=text] .list .t { font-size: 15px; font-weight: 400; }
+[data-look=text] .list .t a { color: var(--link); }
+[data-look=text] .list .t a:hover { color: var(--link); }
+[data-look=text] .list p { margin: 0; font-size: 14px; }
+[data-look=text] .list .meta { margin-top: 2px; }
+[data-look=text] .list > li > .cp { top: 2px; }
+[data-look=text] .panel, [data-look=text] .empty, [data-look=text] .note { border: 0; padding: 0; background: none; }
+[data-look=text] .note { color: var(--soft); }
+[data-look=text] .stats { border: 0; padding: 0; margin: 14px 0; gap: 2px 18px; }
+[data-look=text] .stats div { flex-direction: row; gap: 5px; align-items: baseline; }
+[data-look=text] .stats b { font-size: 15px; font-weight: 500; }
+[data-look=text] .stats span { font-size: 14px; }
+[data-look=text] pre { border: 1px solid var(--line); background: #181818; }
+[data-look=text] code { background: #1e1e1e; border-radius: 0; }
+[data-look=text] hr { border-top-color: var(--rule); }
+[data-look=text] .prose blockquote { border-left: 1px solid var(--rule); }
+
+/* labels and controls become text */
+[data-look=text] .badges { gap: 2px 10px; }
+[data-look=text] .badge { border: 0; padding: 0; background: none; color: var(--soft); font-size: 13px; }
+[data-look=text] a.badge { color: var(--link); }
+[data-look=text] a.badge:hover { background: none; text-decoration: underline; }
+[data-look=text] .badge.draft { color: var(--warn); }
+[data-look=text] .badge.good { color: var(--ok); }
+[data-look=text] .btn, [data-look=text] .btn.primary { border: 0; background: none; padding: 0; min-height: 30px; color: var(--link); font-weight: 400; font-size: 15px; border-radius: 0; }
+[data-look=text] .btn:hover, [data-look=text] .btn.primary:hover { background: none; color: var(--link); text-decoration: underline; filter: none; }
+[data-look=text] .btn::after { content: " →"; }
+[data-look=text] .gallery-nav .btn::after { content: none; }
+[data-look=text] .gallery-nav .btn { padding: 0 8px; font-size: 17px; }
+[data-look=text] .actions { gap: 2px 18px; margin: 8px 0; }
+[data-look=text] .filters { gap: 4px; }
+[data-look=text] .filters .lbl { color: var(--soft); }
+[data-look=text] .chip { border: 0; background: none; padding: 2px 4px; min-height: 30px; color: var(--link); border-radius: 0; font-size: 14px; }
+[data-look=text] .chip:hover { text-decoration: underline; }
+[data-look=text] .chip[aria-pressed=true] { background: none; color: var(--accent); border: 0; }
+[data-look=text] .chip .n, [data-look=text] .chip[aria-pressed=true] .n { color: var(--soft); opacity: 1; }
+[data-look=text] .jump { gap: 0 12px; }
+[data-look=text] .jump a { padding: 2px 0; font-size: 14px; color: var(--link); }
+[data-look=text] details > summary { font-weight: 500; min-height: 36px; }
+[data-look=text] details > summary::before { color: var(--soft); }
+[data-look=text] label.toggle input { accent-color: var(--link); }
+
+/* tables: compact, one rule under the header */
+[data-look=text] table { font-size: 14px; }
+[data-look=text] th { border-bottom: 1px solid var(--rule); color: var(--soft); font-weight: 400; font-size: 13px; }
+@media (min-width: 641px) { [data-look=text] th, [data-look=text] td { padding: 5px 8px 5px 0; } }
+[data-look=text] td { border-bottom-color: var(--line); }
+
+/* home */
+[data-look=text] .hero { margin-top: 18px; gap: 20px; }
+[data-look=text] .hero h1 { font-size: 22px; font-weight: 500; }
+[data-look=text] .tasks { gap: 0 24px; margin-top: 12px; }
+[data-look=text] .tasks a { padding: 4px 0; font-weight: 400; color: var(--link); }
+[data-look=text] .tasks a span { font-size: 13px; }
+
+/* subsystem map: thin lines, outlined nodes */
+[data-look=text] .graph .edge { stroke: #6a6a6a; stroke-width: 1.2; }
+[data-look=text] .graph .node rect { fill: var(--bg); stroke: #5a5a5a; stroke-width: 1; rx: 0; }
+[data-look=text] .graph .node text { fill: var(--link); font-weight: 400; }
+[data-look=text] .graph .node text.sub { fill: var(--soft); }
+[data-look=text] .graph .node.center rect { fill: var(--bg); stroke: var(--ink); }
+[data-look=text] .graph .node.center text { fill: var(--link); }
+[data-look=text] .graph .node.center text.sub { fill: var(--soft); opacity: 1; }
+[data-look=text] .graph .node.here rect { fill: var(--bg); stroke: var(--accent); }
+[data-look=text] .graph .node.here text { fill: var(--accent); }
+[data-look=text] .graph a:hover rect, [data-look=text] .graph a:focus rect { stroke: var(--link); stroke-width: 1.5; }
+[data-look=text] .graph .link:hover .edge, [data-look=text] .graph .link:focus .edge, [data-look=text] .graph .link.on .edge { stroke: var(--link); stroke-width: 2; }
+[data-look=text] .map-tip { border-radius: 0; background: #1c1c1c; color: var(--ink); border: 1px solid var(--rule); box-shadow: none; }
+[data-look=text] .legend { font-size: 13px; }
+[data-look=text] .legend i { border-top-width: 1px; border-top-color: #6a6a6a; }
+
+/* small stuff */
+[data-look=text] .avatar { display: none; }
+[data-look=text] .person { padding: 0; }
+[data-look=text] .thumb { border-radius: 0; }
+[data-look=text] .toc a { color: var(--link); }
+[data-look=text] .toc a:hover { color: var(--link); text-decoration: underline; }
+[data-look=text] .cp { opacity: 0.3; width: 26px; height: 26px; border-radius: 0; }
+[data-look=text] .cp svg { width: 14px; height: 14px; }
+[data-look=text] .cp:hover, [data-look=text] *:hover > .cp, [data-look=text] .h-wrap:hover .cp { opacity: 1; background: none; color: var(--link); }
+@media (hover: none) { [data-look=text] .cp { opacity: 0.45; } }
+[data-look=text] .toast { border-radius: 0; background: var(--ink); color: var(--bg); }
+[data-look=text] h2.flash, [data-look=text] h3.flash { animation: none; color: var(--accent); }
+[data-look=text] .flash { animation: none; outline: 1px dashed var(--accent); outline-offset: 4px; }

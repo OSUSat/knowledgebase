@@ -1,0 +1,153 @@
+---
+layout: base.njk
+section: subsystems
+pagination:
+  data: kb.subsystems
+  size: 1
+  alias: s
+permalink: "subsystems/{{ s.key }}/"
+crumbs: [["subsystems/", "Subsystems"]]
+eleventyComputed:
+  crumbLast: "{{ s.short }}"
+  title: "{{ s.name }}"
+  description: "{{ s.description }}"
+---
+{%- import "m.njk" as m with context -%}
+{%- set k = s.key -%}
+{%- set myBoards = kb.boards | whereIn("subsystems", k) -%}
+{%- set myDocs = kb.docs | whereIn("subsystems", k) -%}
+{%- set allDocs = kb.docs | where("program_wide", true) -%}
+{%- set myDs = kb.datasheets | whereIn("subsystems", k) -%}
+{%- set myIssues = kb.issues | whereIn("subsystems", k) -%}
+{%- set myFw = kb.firmware | whereIn("subsystems", k) -%}
+{%- set myCad = kb.cad | whereIn("subsystems", k) -%}
+{%- set myParts = kb.parts | whereIn("subsystems", k) | where("minor", false) -%}
+{%- set goodFirst = myIssues | where("good_first", true) | where("is_pr", false) -%}
+{%- set reviews = myIssues | where("design_review", true) -%}
+{%- set otherIssues = myIssues | where("good_first", false) | where("design_review", false) -%}
+{%- set info = kb.docs | find("url", s.info_doc) -%}
+
+<h1>{{ s.name }}</h1>
+<p class="lead">{{ s.description }}</p>
+
+<div class="panel" id="delegates">
+  <div class="h-wrap"><h3 style="margin:0">Delegates</h3>{{ m.cp("delegates", s.name + " delegates") }}</div>
+  <p class="small muted" style="margin-top:4px">Point of contact for this subsystem. They review work against the standards; they don't assign tasks or set deadlines.</p>
+  {{ m.people(s) }}
+</div>
+
+<nav class="jump sticky" aria-label="On this page">
+  {%- if info %}<a href="#about">About</a>{% endif %}
+  <a href="#work">Open work <span class="muted">{{ myIssues.length }}</span></a>
+  {%- if myBoards.length %}<a href="#boards">Boards <span class="muted">{{ myBoards.length }}</span></a>{% endif %}
+  <a href="#documents">Documents <span class="muted">{{ myDocs.length }}</span></a>
+  {%- if myDs.length %}<a href="#datasheets">Datasheets <span class="muted">{{ myDs.length }}</span></a>{% endif %}
+  {%- if myParts.length %}<a href="#parts">Parts <span class="muted">{{ myParts.length }}</span></a>{% endif %}
+  {%- if myFw.length %}<a href="#firmware">Firmware</a>{% endif %}
+  {%- if myCad.length %}<a href="#cad">CAD</a>{% endif %}
+  <a href="#interfaces">Interfaces</a>
+  <a href="#in-the-repo">In the repo</a>
+</nav>
+
+{%- if info %}
+<section class="sec">
+  {{ m.head("about", "About", "Full subsystem info →", info.url | rel) }}
+  <p>{{ info.summary }}</p>
+  {%- set toc = (info | renderDoc(root)).toc | where("level", 2) %}
+  {%- if toc.length %}<p class="small muted">The subsystem info document covers: {% for t in toc %}<a href="{{ info.url | rel }}#{{ t.id }}">{{ t.text }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</section>
+{%- endif %}
+
+<section class="sec">
+  {{ m.head("work", "Open work", "All open work →", "work/" | rel) }}
+  {%- if not myIssues.length %}
+  <div class="empty"><p>No open issues are tagged for {{ s.short }}.{% if kb.build.issues_fetched %}{% else %} (Issues weren't fetched in this build.){% endif %} Issues are matched by the <code>{{ s.label }}</code> label, a <code>[{{ s.short }}]</code> tag in the title, or keywords.</p></div>
+  {%- else %}
+    {%- if goodFirst.length %}<h3 id="good-first">Good first issues</h3><ul class="list">{% for i in goodFirst %}{{ m.issueRow(i) }}{% endfor %}</ul>{% endif %}
+    {%- if reviews.length %}<h3 id="reviews">Waiting for design review</h3><ul class="list">{% for i in reviews %}{% if not i.good_first %}{{ m.issueRow(i) }}{% endif %}{% endfor %}</ul>{% endif %}
+    {%- if otherIssues.length %}<details><summary>Other open issues and pull requests ({{ otherIssues.length }})</summary><ul class="list">{% for i in otherIssues %}{{ m.issueRow(i) }}{% endfor %}</ul></details>{% endif %}
+  {%- endif %}
+</section>
+
+{%- if myBoards.length %}
+<section class="sec">
+  {{ m.head("boards", "Boards") }}
+  <div class="grid">{% for b in myBoards %}{{ m.boardCard(b) }}{% endfor %}</div>
+</section>
+{%- endif %}
+
+<section class="sec">
+  {{ m.head("documents", "Documents & standards") }}
+  {%- if myDocs.length %}<ul class="list">{% for d in myDocs %}{{ m.docRow(d) }}{% endfor %}</ul>
+  {%- else %}<div class="empty"><p>No documents are tagged for {{ s.short }} yet. Add <code>{{ k }}</code> to a document's <code>subsystems:</code> header to list it here.</p></div>{% endif %}
+  <details style="margin-top:12px"><summary>Program-wide standards that also apply ({{ allDocs.length }})</summary><ul class="list">{% for d in allDocs %}{{ m.docRow(d) }}{% endfor %}</ul></details>
+</section>
+
+{%- if myDs.length %}
+<section class="sec">
+  {{ m.head("datasheets", "Datasheets & references", "Search all datasheets →", "datasheets/" | rel) }}
+  <div class="grid wide">{% for d in myDs %}{{ m.dsCard(d, true) }}{% endfor %}</div>
+</section>
+{%- endif %}
+
+{%- if myParts.length %}
+<section class="sec">
+  {{ m.head("parts", "Key parts on " + s.short + " boards", "All parts →", "parts/" | rel) }}
+  <div class="scroll table-wrap"><table class="stack">
+    <thead><tr><th>Part</th><th>What it is</th><th>Used on</th><th>Datasheet</th></tr></thead>
+    <tbody>
+    {%- for p in myParts | take(40) %}
+      <tr>
+        <td class="lead-cell"><a href="{{ 'parts/' | rel }}#{{ p.id }}"><b>{{ p.name }}</b></a></td>
+        <td data-l="What it is">{{ p.description }}</td>
+        <td data-l="Used on">{% for b in p.boards %}<a href="{{ b.url | rel }}#bom">{{ b.title }}</a> <span class="refs">{{ b.refs | refs(6) }}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}</td>
+        <td data-l="Datasheet">{% set dss = p.datasheets | byIds(kb.datasheets) %}{% if dss.length %}{% for d in dss %}<a href="{{ d.href | rel }}">PDF</a>{% if not loop.last %}, {% endif %}{% endfor %}{% elif p.datasheet_url %}<a href="{{ p.datasheet_url }}">Web</a>{% else %}<span class="muted">—</span>{% endif %}</td>
+      </tr>
+    {%- endfor %}
+    </tbody>
+  </table></div>
+  {%- if myParts.length > 40 %}<p><a href="{{ 'parts/' | rel }}">See all {{ myParts.length }} parts</a></p>{% endif %}
+</section>
+{%- endif %}
+
+{%- if myFw.length %}
+<section class="sec">
+  {{ m.head("firmware", "Firmware") }}
+  <div class="grid">{% for f in myFw %}
+    <article class="card" id="{{ f.id }}"><div class="top-row"><h3><a href="{{ 'firmware/' | rel }}#{{ f.id }}">{{ f.title }}</a></h3></div>
+      <p class="muted small">{{ f.path }} · {{ f.source_files }} source files{% if f.build %} · {{ f.build }}{% endif %}</p>{{ m.cp(f.id, f.title) }}</article>
+  {% endfor %}</div>
+</section>
+{%- endif %}
+
+{%- if myCad.length %}
+<section class="sec">
+  {{ m.head("cad", "CAD models", "All CAD →", "cad/" | rel) }}
+  <ul class="list">{% for c in myCad %}<li><div class="t"><a href="{{ 'cad/' | rel }}#{{ c.id }}">{{ c.name }}</a></div><div class="meta"><span>{{ "Component model" if c.kind == "component" else "Mechanical part" }}</span><span>{{ c.size }}</span></div></li>{% endfor %}</ul>
+</section>
+{%- endif %}
+
+<section class="sec">
+  {{ m.head("interfaces", "Interfaces") }}
+  {{ m.graph("wide", k) }}{{ m.graph("tall", k) }}
+  {%- set mine = kb.graph.edges | edgesFor(k) %}
+  {%- if mine.length %}
+  <ul class="list">
+  {%- for e in mine %}{% set other = kb.subsystems | find("key", e.b if e.a == k else e.a) %}
+    <li id="{{ e.id }}"><div class="t">{{ s.short }} ↔ <a href="{{ other.url | rel }}">{{ other.name }}</a></div>
+      <p>{{ e.what | join("; ") }}</p>
+      <div class="meta">{% if e.icd and e.icd.url %}<span>ICD: <a href="{{ e.icd.url | rel }}">{{ e.icd.title }}</a></span>{% else %}<span class="badge draft">Needs an ICD</span>{% endif %}</div>
+      {{ m.cp(e.id, "interface with " + other.short) }}</li>
+  {%- endfor %}
+  </ul>
+  {%- else %}<div class="empty"><p>No interfaces are recorded for {{ s.short }}. Add them under <code>interfaces:</code> in <code>{{ kb.build.subsystems_file }}</code>.</p></div>{% endif %}
+</section>
+
+<section class="sec">
+  {{ m.head("in-the-repo", "In the repo") }}
+  <ul>
+  {%- for p in s.paths %}<li><a href="{{ kb.build.repo_url }}/tree/{{ kb.build.branch }}/{{ p | replace('/**', '') | replace('**', '') }}"><code>{{ p }}</code></a></li>{% endfor %}
+  </ul>
+  {%- if not s.exists %}<p class="note">There's no <code>{{ s.paths[0] | replace('/**','') }}/</code> folder yet. Anything committed there will show up on this page on the next build.</p>{% endif %}
+  <p class="small muted">GitHub label: <code>{{ s.label }}</code>{% if s.github_team %} · Team: <code>{{ s.github_team }}</code>{% endif %}</p>
+</section>

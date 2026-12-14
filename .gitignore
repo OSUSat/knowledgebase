@@ -1,0 +1,8 @@
+node_modules/
+_site/
+_artifact/
+generated/
+site/_data/kb/
+.cache/
+__pycache__/
+*.pyc

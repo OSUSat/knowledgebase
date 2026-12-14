@@ -1,0 +1,94 @@
+---
+layout: base.njk
+section: about
+title: About this site
+crumbs: [["", "About"]]
+---
+{%- import "m.njk" as m with context -%}
+{%- set h = kb.health -%}
+{%- set rfc = kb.docs | find("path", "documentation/rfc/rfc_002-Subsystem-Division.md") -%}
+<h1>About this site</h1>
+<p class="lead">The knowledge base is generated from the <a href="{{ kb.build.repo_url }}">{{ kb.build.repo }}</a> repository.</p>
+
+<section class="sec">
+  {{ m.head("how-it-works", "How it's built") }}
+  <ol>
+    <li><b>Walk the repo</b> A build step looks at what's in the repository: Markdown, KiCad projects, PDFs, STEP files, firmware folders, etc.</li>
+    <li><b>Interpret</b> Documents are sorted by their header. PDFs are sorted by the folder they're in and matched to parts on the boards. Issues are linked to subsystems</li>
+    <li><b>Render</b> KiCad shows each board in 3D and exports every schematic sheet and the bill of materials. STEP files become web 3D models</li>
+    <li><b>Publish</b> A static site generator turns all of that into the knowledge base site, which is deployed on GitHub Pages</li>
+  </ol>
+</section>
+
+<section class="sec">
+  {{ m.head("fix-something", "Fix or add something") }}
+  <div class="grid">
+    <div class="panel"><h3>A document</h3><p>Edit the Markdown file in the repo</p></div>
+    <div class="panel"><h3>A datasheet</h3><p>Add the PDF to <code>&lt;subsystem&gt;/&lt;version&gt;/documentation/datasheets/</code>, named after the part number</p></div>
+    <div class="panel"><h3>A board</h3><p>Commit your updates to the KiCad project. Renders, schematics and the BOM appear on the next generation.</p></div>
+    <div class="panel"><h3>CAD</h3><p>Commit STEP files under <code>structures/</code></p></div>
+  </div>
+</section>
+
+<section class="sec">
+  {{ m.head("become-a-delegate", "Become a delegate") }}
+  <p>A delegate is a steward whose responsibility is scoped to one subsystem, and who is a visible point of contact for it. Delegates review work using the standards and they don't assign tasks, set deadlines or own the subsystem. You can step down any time, and a subsystem can have any number of delegates.</p>
+  <p>To become one, open a pull request adding your GitHub and Discord names to <code>{{ kb.build.subsystems_file }}</code>. If nobody objects, you become a delegate. Ask anyone for help if you've never opened a pull request.</p>
+<pre><code>eps:
+  name: Electrical Power System
+  delegates_github: [your-github-name]
+  delegates_discord: [your-discord-name]</code></pre>
+  <div class="actions"><a class="btn primary" href="{{ kb.build.subsystems_edit }}">Edit subsystems.yml on GitHub</a></div>
+</section>
+
+<section class="sec">
+  {{ m.head("open-hours", "Open hours") }}
+  <p>Optional drop-in co-working sessions, like informal office hours. Any steward can host one. Come to work alongside others, ask questions or get a design review. Times are posted as events in the Discord server.</p>
+</section>
+
+<section class="sec">
+  {{ m.head("health", "Build health") }}
+  <p class="muted">Things you may want to tidy. Not critical</p>
+  <ul class="list">
+    <li id="h-delegates"><div class="t">Subsystems without a delegate: {{ h.no_delegates.length }}</div>
+      <p>{% for k in h.no_delegates %}{% set s = kb.subsystems | find("key", k) %}<a href="{{ s.url | rel }}">{{ s.short }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{{ m.cp("h-delegates", "subsystems without delegates") }}</li>
+    <li id="h-headers"><div class="t">Documents without a header: {{ h.docs_without_header.length }} of {{ kb.docs.length }}</div>
+      <details><summary>Show</summary><ul>{% for u in h.docs_without_header %}{% set d = kb.docs | find("url", u) %}<li><a href="{{ u | rel }}">{{ d.title }}</a></li>{% endfor %}</ul></details>
+      <p class="small">Run <code>python3 -m prebuild headers</code> to print a suggested header for each, or <code>--write</code> to add them.</p>{{ m.cp("h-headers", "documents without headers") }}</li>
+    <li id="h-icd"><div class="t">Interfaces without an ICD: {{ h.interfaces_without_icd.length }}</div>
+      <p>{% for id in h.interfaces_without_icd %}<a href="{{ 'subsystems/' | rel }}#{{ id }}">{{ id | replace("if-", "") | replace("-", " ↔ ") }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{{ m.cp("h-icd", "interfaces without ICDs") }}</li>
+    <li id="h-parts"><div class="t">ICs, modules and connectors with no datasheet anywhere: {{ h.parts_without_datasheet.length }}</div>
+      <details><summary>Show</summary><ul>{% for id in h.parts_without_datasheet %}{% set p = kb.parts | find("id", id) %}<li><a href="{{ 'parts/' | rel }}#{{ id }}">{{ p.name }}</a> <span class="muted small">{% for b in p.boards %}{{ b.title }}{% if not loop.last %}, {% endif %}{% endfor %}</span></li>{% endfor %}</ul></details>{{ m.cp("h-parts", "parts without datasheets") }}</li>
+    <li id="h-issues"><div class="t">Open issues not tied to a subsystem: {{ h.issues_without_subsystem.length }}</div>
+      <p class="small">Add a <code>subsystem: …</code> label or a <code>[EPS]</code>-style tag to the title.</p>
+      <details><summary>Show</summary><ul>{% for n in h.issues_without_subsystem %}{% set i = kb.issues | find("number", n) %}<li><a href="{{ i.url }}">#{{ n }} {{ i.clean_title }}</a></li>{% endfor %}</ul></details>{{ m.cp("h-issues", "issues without subsystems") }}</li>
+    {%- if h.boards_without_renders.length %}
+    <li id="h-renders"><div class="t">Boards that failed to render: {{ h.boards_without_renders.length }}</div>{{ m.cp("h-renders", "render failures") }}</li>
+    {%- endif %}
+    {%- if kb.warnings.length %}
+    <li id="h-warnings"><div class="t">Build warnings: {{ kb.warnings.length }}</div>
+      <details><summary>Show</summary><ul class="small">{% for w in kb.warnings %}<li><b>{{ w.area }}</b>: {{ w.message }}{% if w.path %} <code>{{ w.path }}</code>{% endif %}</li>{% endfor %}</ul></details>{{ m.cp("h-warnings", "build warnings") }}</li>
+    {%- endif %}
+  </ul>
+</section>
+
+<section class="sec">
+  {{ m.head("for-tools", "For bots and scripts") }}
+  <p>Anything can read the subsystem registry as JSON instead of parsing YAML: <a href="{{ 'g/api/subsystems.json' | rel }}"><code>g/api/subsystems.json</code></a>.</p>
+  <details><summary>Generated <code>.github/CODEOWNERS</code></summary>
+    <p class="small">Run <code>python3 -m prebuild codeowners --write</code> in CI to keep it in step with the delegates.</p>
+    <pre><code>{{ codeowners }}</code></pre>
+  </details>
+</section>
+
+<section class="sec">
+  {{ m.head("build-info", "This build") }}
+  <dl class="facts">
+    <dt>Repository</dt><dd><a href="{{ kb.build.repo_url }}">{{ kb.build.repo }}</a> ({{ kb.build.branch }})</dd>
+    {%- if kb.build.commit %}<dt>Commit</dt><dd><a href="{{ kb.build.commit_url }}"><code>{{ kb.build.commit_short }}</code></a> · {{ kb.build.commit_date | niceDate }}</dd>{% endif %}
+    <dt>Built</dt><dd>{{ kb.build.built }} in {{ kb.build.seconds }} s</dd>
+    <dt>KiCad</dt><dd>{{ kb.build.kicad or "not available" }}</dd>
+    <dt>PDFs</dt><dd>{{ "hosted on this site" if kb.build.pdf_mode == "copy" else "linked to GitHub" }}</dd>
+    <dt>Subsystems from</dt><dd>{{ kb.build.subsystems_file if kb.build.subsystems_from_repo else "built-in default (RFC 2 table)" }}</dd>
+  </dl>
+</section>

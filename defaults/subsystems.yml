@@ -1,0 +1,142 @@
+# Default subsystem map from RFC 2 ("Subsystems, Standards & Delegates").
+#
+# The knowledge base reads governance/subsystems.yml from the cubesat repo.
+# Until that file exists, this copy is used. To become a delegate, open a PR
+# that adds your GitHub and Discord names to the real file.
+#
+# Fields from the RFC:
+#   name, description, delegates_github, delegates_discord,
+#   github_team, discord_role, label
+# Extra fields the knowledge base understands (all optional):
+#   short      short name for badges ("EPS")
+#   paths      repo paths (globs) that belong to the subsystem
+#   keywords   words that tie an issue / document to the subsystem when it
+#              has no label yet
+#   interfaces links to other subsystems, drawn on the subsystem graph.
+#              Add `icd:` with the path of the interface control document.
+
+systems:
+  name: Systems Engineering
+  short: Systems
+  description: Requirements, budgets, ICDs, UNP / CDS compliance, integration and testing.
+  delegates_github: []
+  delegates_discord: []
+  github_team: OSUSat/systems-delegates
+  discord_role: ""
+  label: "subsystem: systems"
+  paths: ["documentation/**"]
+  keywords: [requirements, budget, ICD, CDS, compliance, integration, "test plan", "trade study", simulation, outreach]
+  interfaces: []
+
+structures:
+  name: Structures & Mechanical
+  short: Structures
+  description: Chassis, rails, plates, battery sled, deployables, fasteners, FEA and environmental testing.
+  delegates_github: []
+  delegates_discord: []
+  github_team: OSUSat/structures-delegates
+  discord_role: ""
+  label: "subsystem: structures"
+  paths: ["structures/**"]
+  keywords: [structure, structural, chassis, rail, rails, plate, sled, clamp, FEA, radiator, bolt, bolts, torque, separation, plunger, vibration, flutter, deployable, McMaster, CAD, retention, monolithic]
+  interfaces:
+    - { to: eps,  what: Battery sled and solar panel mounting }
+    - { to: backplane, what: Board stack mounting and clamps }
+
+eps:
+  name: Electrical Power System
+  short: EPS
+  description: Solar panels, MPPT, battery packs, charging, power distribution and protection.
+  delegates_github: []
+  delegates_discord: []
+  github_team: OSUSat/eps-delegates
+  discord_role: ""
+  label: "subsystem: eps"
+  paths: ["eps/**"]
+  keywords: [EPS, MPPT, "solar panel", "solar panels", eFuse, burnwire, "fuel gauge", "cell balancer", charger, "power rail", "solar string", "battery system", "battery pack", "ideal diode", buck-boost]
+  interfaces:
+    - { to: backplane, what: Power rails and CAN / UART over the backplane connector, icd: documentation/icd/backplane_connector_pinout.md }
+
+obc:
+  name: On-Board Computer
+  short: OBC
+  description: OBC hardware, command & control, telemetry and messaging standards.
+  delegates_github: []
+  delegates_discord: []
+  github_team: OSUSat/obc-delegates
+  discord_role: ""
+  label: "subsystem: obc"
+  paths: ["obc/**"]
+  keywords: [OBC, messaging, telemetry, "command and control"]
+  interfaces:
+    - { to: backplane, what: CAN / UART control bus over the backplane connector, icd: documentation/icd/backplane_connector_pinout.md }
+
+flight-software:
+  name: Flight Software
+  short: Flight SW
+  description: Firmware libraries (osusat/core), scheduling, HAL integration, CI, Zephyr / FreeRTOS and payload user-space software.
+  delegates_github: []
+  delegates_discord: []
+  github_team: OSUSat/flight-software-delegates
+  discord_role: ""
+  label: "subsystem: flight-software"
+  paths: ["*/*/firmware/**", "*/firmware/**"]
+  keywords: [firmware, HAL, HITL, RTOS, Zephyr, FreeRTOS, driver, bootloader, scheduler]
+  interfaces:
+    - { to: obc, what: OBC firmware }
+    - { to: eps, what: EPS firmware }
+
+payload:
+  name: Payload
+  short: Payload
+  description: Payload hardware, imaging pipeline and camera hardware.
+  delegates_github: []
+  delegates_discord: []
+  github_team: OSUSat/payload-delegates
+  discord_role: ""
+  label: "subsystem: payload"
+  paths: ["payload/**"]
+  keywords: [payload, camera, imaging, NDVI]
+  interfaces:
+    - { to: backplane, what: Power and control bus over the backplane connector, icd: documentation/icd/backplane_connector_pinout.md }
+
+adcs:
+  name: Attitude Determination & Control
+  short: ADCS
+  description: Magnetorquers, sensors and control algorithms.
+  delegates_github: []
+  delegates_discord: []
+  github_team: OSUSat/adcs-delegates
+  discord_role: ""
+  label: "subsystem: adcs"
+  paths: ["adcs/**"]
+  keywords: [ADCS, magnetorquer, attitude, "sun sensor", magnetometer, detumble, hysteresis]
+  interfaces:
+    - { to: backplane, what: Power and control bus over the backplane connector, icd: documentation/icd/backplane_connector_pinout.md }
+
+comms:
+  name: Comms & Ground
+  short: Comms
+  description: UHF radio board, antennas, licensing and the ground station.
+  delegates_github: []
+  delegates_discord: []
+  github_team: OSUSat/comms-delegates
+  discord_role: ""
+  label: "subsystem: comms"
+  paths: ["comms/**"]
+  keywords: [COMMS, antenna, RF, UHF, radio, "ground station", "link budget", coupon, licensing, interlock]
+  interfaces:
+    - { to: backplane, what: Power and control bus over the backplane connector, icd: documentation/icd/backplane_connector_pinout.md }
+
+backplane:
+  name: Backplane & Integration
+  short: Backplane
+  description: Backplane PCB, connector standards, harnessing and the FlatSat.
+  delegates_github: []
+  delegates_discord: []
+  github_team: OSUSat/backplane-delegates
+  discord_role: ""
+  label: "subsystem: backplane"
+  paths: ["backplane/**", "shared/kicad/**"]
+  keywords: [backplane, connector, harness, harnessing, FlatSat, daughterboard, "inter-board", IBC, keying]
+  interfaces: []

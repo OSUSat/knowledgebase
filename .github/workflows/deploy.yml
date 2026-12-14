@@ -1,0 +1,82 @@
+# Builds the knowledge base from osusat/cubesat and publishes it to GitHub Pages.
+# Runs on a schedule, by hand, and when the cubesat repo sends a
+# `repository_dispatch` (event type: cubesat-updated) after a push to main.
+name: Build knowledge base
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [cubesat-updated]
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the cubesat repo
+        uses: actions/checkout@v4
+        with:
+          repository: osusat/cubesat
+          path: cubesat
+          fetch-depth: 0          # full history: dates and authors for documents
+          lfs: true
+
+      - name: Install KiCad, Poppler, ImageMagick, librsvg, Doxygen
+        run: |
+          sudo add-apt-repository -y ppa:kicad/kicad-10.0-releases
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends kicad poppler-utils imagemagick librsvg2-bin doxygen
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: pip install pyyaml
+
+      # Renders and conversions are cached by content, so only boards and
+      # models that changed are redrawn.
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: kb-${{ hashFiles('kb.config.yml') }}-${{ github.run_id }}
+          restore-keys: kb-${{ hashFiles('kb.config.yml') }}-
+
+      - name: Build step (walk, interpret, render)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m prebuild --source cubesat
+
+      - name: Static site
+        run: npx eleventy
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

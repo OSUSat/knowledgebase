@@ -1,0 +1,99 @@
+# Knowledge base build configuration.
+
+site:
+  title: OSUSat Knowledge Base
+  tagline: Subsystems, standards, boards, datasheets and CAD.
+
+source:
+  # Where the cubesat repo is checked out
+  path: ../cubesat
+  # Used for "view on GitHub" links and for finding issues.
+  repo: osusat/cubesat
+  branch: main
+
+# Delegate / subsystem registry. If the file does not
+# exist in the source repo yet, defaults/subsystems.yml is used instead.
+subsystems_file: governance/subsystems.yml
+subsystems_fallback: defaults/subsystems.yml
+
+# Things to ignore
+ignore:
+  - "**/.git/**"
+  - "**/.history/**"
+  - "**/*-backups/**"
+  - "**/node_modules/**"
+  - "**/build/**"
+  - "**/firmware/lib/**"
+  - "**/firmware/bsp/**"
+  - "**/firmware/bootstrap/**"
+  - "**/sphinx/**"
+
+docs:
+  # Markdown under any folder named like this becomes a document page.
+  folders: [documentation]
+  # README.md files next to hardware / firmware are published.
+  include_readmes: true
+  # Folder name -> document type, used for inference.
+  type_by_folder:
+    checklists: checklist
+    design_guidelines: design-guideline
+    templates: template
+    icd: icd
+    rfc: rfc
+    process: process
+    spec: spec
+    research: research
+    design_review: design-review
+    design_reviews: design-review
+    tradeoffs: trade-study
+    trade_studies: trade-study
+    bom: bom
+    guides: guide
+    atp: atp
+    standards: standard
+  # File name -> type.
+  type_by_name:
+    subsystem_info: subsystem-info
+    README: readme
+
+pdfs:
+  # Folder name -> library category.
+  category_by_folder:
+    datasheets: datasheet
+    guides: guide
+    app_notes: guide
+    spec: standard
+    specs: standard
+    standards: standard
+    research: research
+    reference: reference
+  # copy = put PDFs on the site (best for GitHub Pages)
+  # link = link to the file on GitHub (keeps the site small)
+  # Set by choosing --pdfs copy|link
+  publish: copy
+  thumbnails: true
+
+kicad:
+  renders: true
+  # Views rendered for every board.
+  views:
+    - { name: angle,  label: Angled, side: top,    rotate: "-40,0,-30", zoom: 0.85, width: 1600, height: 1100, quality: high }
+    - { name: top,    label: Top,    side: top,    width: 1400, height: 1000, quality: high }
+    - { name: bottom, label: Bottom, side: bottom, width: 1400, height: 1000, quality: high }
+  glb: true          # interactive 3D model
+  schematics: true   # SVG per sheet + one PDF (PDF only when pdfs.publish = copy)
+  bom: true
+
+cad:
+  # STEP files bigger than this are listed but not converted to a 3D preview.
+  max_step_mb: 20
+
+github:
+  issues: true       # uses GITHUB_TOKEN
+  cache_minutes: 60
+
+firmware:
+  doxygen: true      # runs doxygen when installed
+
+onboarding:
+  contributing_doc: documentation/process/self_review.md

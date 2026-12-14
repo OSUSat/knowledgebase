@@ -1,0 +1,38 @@
+---
+layout: base.njk
+section: standards
+title: Standards & documents
+crumbs: [["", "Standards & docs"]]
+---
+{%- import "m.njk" as m with context -%}
+{%- set statusLabels = { "active": "Active", "draft": "Draft", "superseded": "Superseded" } -%}
+<h1>Standards &amp; documents</h1>
+<p class="lead">Guidelines, checklists, templates, ICDs, and specs in the repo. Design reviews use these.</p>
+
+<div data-filter>
+  <div class="filters">
+    <input class="field" type="search" data-q placeholder="Filter by title, author, words in the summary…" aria-label="Filter documents">
+    {{ m.chips("type", "Type", kb.docs | facet("type", kb.build.type_labels)) }}
+    {{ m.chips("sub", "Subsystem", kb.docs | facet("subsystems", kb.subsystems), "Any") }}
+    {{ m.chips("status", "Status", kb.docs | facet("status", statusLabels), "Any") }}
+    <span class="count" data-count></span>
+  </div>
+  <ul class="list">
+  {%- for d in kb.docs %}{{ m.docRow(d) }}{% endfor %}
+  </ul>
+  <p class="empty" data-none hidden>No documents match. Clear the filters or try other words.</p>
+</div>
+
+<section class="sec">
+  {{ m.head("adding-a-document", "Adding a document") }}
+  <p>Put a Markdown file in <code>documentation/</code> (program-wide) or <code>&lt;subsystem&gt;/documentation/</code>. It appears here on the next build. Must have a header with this format:</p>
+<pre><code>---
+title: Schematic &amp; Layout Design Guidelines
+type: design-guideline   # standard | design-guideline | checklist | template | icd | atp | trade-study | process | rfc
+subsystems: [eps, obc]   # or [all]
+status: active           # draft | active | superseded
+authors: [github-handle]
+updated: 2026-12-07
+---</code></pre>
+  <p class="small muted">{{ kb.health.docs_without_header.length }} of {{ kb.docs.length }} documents don't have a header yet; their details were inferred from where they live and their git history. Each document page shows the header it should get.</p>
+</section>

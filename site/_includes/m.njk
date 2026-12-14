@@ -1,0 +1,136 @@
+{#- Shared pieces. Import with: {% import "m.njk" as m with context %} -#}
+
+{%- macro cp(id, label) -%}
+<a class="cp" href="#{{ id }}" title="Copy link" aria-label="Copy link to {{ label }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a>
+{%- endmacro -%}
+
+{%- macro head(id, text, more, moreUrl) -%}
+<div class="sec-head"><h2 id="{{ id }}">{{ text }}</h2>{{ cp(id, text) }}{% if more %}<a class="more" href="{{ moreUrl }}">{{ more }}</a>{% endif %}</div>
+{%- endmacro -%}
+
+{%- macro subBadges(keys, programWide) -%}
+{%- for k in keys %}{% set s = kb.subsystems | find("key", k) %}{% if s %}<a class="badge sub" href="{{ s.url | rel(root) }}">{{ s.short }}</a>{% endif %}{% endfor -%}
+{%- if programWide %}<span class="badge sub">All subsystems</span>{% endif -%}
+{%- endmacro -%}
+
+{%- macro subNames(keys) -%}{% for k in keys %}{% set s = kb.subsystems | find("key", k) %}{{ s.short if s }} {% endfor %}{%- endmacro -%}
+
+{%- macro graph(layout, here, linked) -%}
+{%- set g = kb.graph -%}{%- set L = g.layouts[layout] -%}
+<svg class="graph graph-{{ layout }}" viewBox="0 0 {{ L.width }} {{ L.height }}" role="img" aria-labelledby="gt-{{ layout }}">
+  <title id="gt-{{ layout }}">How the subsystems connect. Solid lines have an interface control document; dashed lines do not yet.{% if linked %} Hover or tap a line for details.{% endif %}</title>
+  {%- for e in g.edges %}
+  {%- if linked %}{% set a = kb.subsystems | find("key", e.a) %}{% set b = kb.subsystems | find("key", e.b) %}
+  {%- set pair = a.short + " ↔ " + b.short %}{% set what = e.what | join("; ") %}
+  {%- set icdName = (e.icd.title | replace("Interface Control Document: ", "")) if e.icd else "No ICD yet" %}
+  <a class="link" href="{{ (e.icd.url | rel(root)) if (e.icd and e.icd.url) else '#' + e.id }}" data-a="{{ pair }}" data-what="{{ what }}" data-icd="{{ icdName }}" data-has="{{ 1 if e.icd else 0 }}" aria-label="{{ pair }} — {{ what }}. ICD: {{ icdName }}"><path class="hit" d="{{ L.paths[e.key] }}"/><path class="edge{% if not e.icd %} noicd{% endif %}" d="{{ L.paths[e.key] }}"/><title>{{ pair }} — {{ what }}. ICD: {{ icdName }}</title></a>
+  {%- else %}
+  <path class="edge{% if not e.icd %} noicd{% endif %}" d="{{ L.paths[e.key] }}"><title>{{ e.what | join("; ") }}</title></path>
+  {%- endif %}
+  {%- endfor %}
+  {%- for k in g.nodes %}{% set s = kb.subsystems | find("key", k) %}{% set p = L.pos[k] %}
+  <a href="{{ s.url | rel(root) }}" aria-label="{{ s.name }}">
+    <g class="node{% if k == g.center %} center{% endif %}{% if k == here %} here{% endif %}" transform="translate({{ p[0] }},{{ p[1] }})">
+      <rect x="-{{ L.node_w / 2 }}" y="-{{ g.node_h / 2 }}" width="{{ L.node_w }}" height="{{ g.node_h }}" rx="10"/>
+      <text y="-1">{{ s.short }}</text>
+      <text class="sub" y="16">{{ s.counts.issues | plural("open issue") }}</text>
+    </g>
+  </a>
+  {%- endfor %}
+</svg>
+{%- endmacro -%}
+
+{%- macro docRow(d) -%}
+<li id="{{ d.id }}" data-item data-type="{{ d.type }}" data-status="{{ d.status }}" data-sub="{{ d.subsystems | join(' ') }}{% if d.program_wide %} all{% endif %}"
+    data-text="{{ d.title }} {{ d.type_label }} {{ d.summary }} {{ d.authors | join(' ') }} {{ d.path }} {{ subNames(d.subsystems) }}">
+  <div class="t"><a href="{{ d.url | rel(root) }}">{{ d.title }}</a></div>
+  {%- if d.summary %}<p>{{ d.summary }}</p>{% endif %}
+  <div class="badges">
+    <span class="badge">{{ d.type_label }}</span>
+    {%- if d.status != "active" %}<span class="badge {{ d.status }}">{{ d.status }}</span>{% endif %}
+    {{ subBadges(d.subsystems, d.program_wide) }}
+  </div>
+  <div class="meta">
+    {%- if d.updated %}<span>Updated {{ d.updated | niceDate }}</span>{% endif %}
+    {%- if d.authors.length %}<span>{{ d.authors | take(3) | join(", ") }}{% if d.authors.length > 3 %} +{{ d.authors.length - 3 }}{% endif %}</span>{% endif %}
+    <span>{{ d.minutes }} min read</span>
+  </div>
+  {{ cp(d.id, d.title) }}
+</li>
+{%- endmacro -%}
+
+{%- macro boardCard(b) -%}
+<article class="card pic" id="{{ b.id }}" data-item data-sub="{{ b.subsystems | join(' ') }}" data-kind="{{ b.kind }}" data-text="{{ b.title }} {{ b.project }} {{ b.dir }} {{ b.kind }}">
+  <a class="img" href="{{ b.url | rel(root) }}" tabindex="-1" aria-hidden="true">
+    {%- if b.renders.length %}<img src="{{ b.renders[0].url | rel(root) }}" alt="" loading="lazy" width="{{ b.renders[0].width }}" height="{{ b.renders[0].height }}">
+    {%- elif b.schematics.length and b.schematics[0].thumb %}<img src="{{ b.schematics[0].thumb | rel(root) }}" alt="" loading="lazy">
+    {%- else %}<span class="muted small">No preview</span>{% endif %}
+  </a>
+  <div class="body">
+    <h3><a href="{{ b.url | rel(root) }}">{{ b.title }}</a></h3>
+    <div class="meta">
+      {%- if b.stats.width_mm %}{{ b.stats.width_mm }} × {{ b.stats.height_mm }} mm{% endif %}
+      {%- if b.stats.layers %} · {{ b.stats.layers }} layers{% endif %}
+      {%- if b.part_count %} · {{ b.part_count }} parts{% endif %}
+      {%- if b.kind == "subsheet" %}Reusable schematic block{% elif b.kind == "template" %}KiCad template{% endif %}
+    </div>
+    <div class="meta">{{ b.dir }}</div>
+  </div>
+  {{ cp(b.id, b.title) }}
+</article>
+{%- endmacro -%}
+
+{%- macro dsCard(d, compact) -%}
+<article class="card ds" id="{{ d.id }}" data-item data-cat="{{ d.category }}" data-sub="{{ d.subsystems | join(' ') }}"
+  data-text="{{ d.name }} {{ d.description }} {{ d.manufacturer }} {{ d.parts | join(' ') }} {{ d.filename }} {{ d.category_label }} {% for u in d.used_on %}{{ u.title }} {{ u.refs | join(' ') }} {% endfor %}">
+  {%- if d.thumb and not compact %}<a href="{{ d.href | rel(root) }}" tabindex="-1" aria-hidden="true"><img class="thumb" src="{{ d.thumb | rel(root) }}" alt="" loading="lazy" width="72" height="93"></a>{% endif %}
+  <div class="main">
+    <h3><a href="{{ d.href | rel(root) }}">{{ d.name }}</a></h3>
+    {%- if d.description %}<p>{{ d.description }}</p>{% endif %}
+    <div class="meta">{{ d.category_label }}{% if d.manufacturer %} · {{ d.manufacturer }}{% endif %}{% if d.pages %} · {{ d.pages }} pages{% endif %} · {{ d.size }}{% if not d.hosted %} · opens on GitHub{% endif %}</div>
+    {%- if d.used_on.length %}
+    <div class="used">Used on {% for u in d.used_on %}<a href="{{ u.url | rel(root) }}#bom">{{ u.title }}</a> <span class="refs">{{ u.refs | refs(8) }}</span>{% if not loop.last %} · {% endif %}{% endfor %}</div>
+    {%- endif %}
+    {%- if not compact %}<div class="where">{% for l in d.locations %}<a href="{{ l.github }}">{{ l.path }}</a>{% if not loop.last %}<br>{% endif %}{% endfor %}</div>{% endif %}
+  </div>
+  {{ cp(d.id, d.name) }}
+</article>
+{%- endmacro -%}
+
+{%- macro issueRow(i) -%}
+<li class="issue" id="issue-{{ i.number }}" data-item data-sub="{{ i.subsystems | join(' ') }}{% if not i.subsystems.length %} none{% endif %}"
+  data-text="{{ i.title }} #{{ i.number }} {{ i.labels | join(' ') }} {{ subNames(i.subsystems) }}">
+  <div class="t"><a href="{{ i.url }}"><span class="num">#{{ i.number }}</span>{{ i.clean_title }}</a></div>
+  <div class="badges" style="margin-top:6px">
+    {%- if i.is_pr %}<span class="badge pr">Pull request</span>{% endif %}
+    {%- if i.good_first %}<span class="badge good">Good first issue</span>{% endif %}
+    {%- if i.design_review %}<span class="badge review">Design review</span>{% endif %}
+    {{ subBadges(i.subsystems) }}
+  </div>
+  <div class="meta"><span>Opened {{ i.created | niceDate }}</span>{% if i.updated != i.created %}<span>active {{ i.updated | niceDate }}</span>{% endif %}<span>{{ i.comments | plural("comment") }}</span>{% if not i.assigned and not i.is_pr %}<span>Nobody assigned</span>{% endif %}</div>
+  {{ cp("issue-" + i.number, "issue " + i.number) }}
+</li>
+{%- endmacro -%}
+
+{%- macro people(s) -%}
+{%- if s.delegates.length -%}
+<div class="people">
+  {%- for d in s.delegates %}
+  <div class="person">
+    <span class="avatar" aria-hidden="true">{{ (d.github or d.discord) | initials }}</span>
+    <span>{% if d.github %}<a href="https://github.com/{{ d.github }}">@{{ d.github }}</a>{% else %}{{ d.discord }}{% endif %}
+      {%- if d.discord and d.github %}<small>Discord: {{ d.discord }}</small>{% endif %}</span>
+  </div>
+  {%- endfor %}
+</div>
+{%- else -%}
+<p class="muted">No delegate yet. <a href="{{ 'about/' | rel(root) }}#become-a-delegate">Become one</a> — it takes one small pull request.</p>
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro chips(group, label, options, allLabel) -%}
+<div class="row" role="group" aria-label="{{ label }}"><span class="lbl">{{ label }}</span>
+  <button type="button" class="chip" data-f="{{ group }}" data-v="" aria-pressed="true">{{ allLabel or "All" }}</button>
+  {%- for o in options %}<button type="button" class="chip" data-f="{{ group }}" data-v="{{ o[0] }}" aria-pressed="false">{{ o[1] }}{% if o.length > 2 %}<span class="n">{{ o[2] }}</span>{% endif %}</button>{% endfor %}
+</div>
+{%- endmacro -%}
