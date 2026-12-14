@@ -76,7 +76,7 @@ eleventyComputed:
 {%- if b.schematics.length %}
 <section class="sec">
   {{ m.head("schematics", "Schematics") }}
-  <p class="muted small">Tap a sheet to open it full size; it's a vector file, so zoom as far as you like.</p>
+  <p class="muted small">Click a sheet to open it.</p>
   <div class="sheets">
   {%- for s in b.schematics %}
     <div class="sheet" id="{{ s.id }}">
@@ -106,7 +106,8 @@ eleventyComputed:
   {%- endif %}
 </section>
 
-<section class="sec" data-filter>
+{%- set hasLcsc = b.bom | selectattr("lcsc") | length %}
+<section class="sec" data-filter data-bom>
   {{ m.head("bom", "Bill of materials") }}
   <div class="filters">
     <input class="field" type="search" data-q placeholder="Filter by reference, value or footprint…" aria-label="Filter bill of materials">
@@ -114,15 +115,16 @@ eleventyComputed:
   </div>
   <div class="scroll table-wrap">
   <table class="stack">
-    <thead><tr><th>Refs</th><th>Value</th><th>Description</th><th>Footprint</th><th class="num">Qty</th><th>Links</th><th></th></tr></thead>
+    <thead><tr><th>Refs</th><th>Value</th><th>Description</th><th>Footprint</th><th class="num">Qty</th>{% if hasLcsc %}<th class="num">Unit price</th><th class="num">Line total</th>{% endif %}<th>Links</th><th></th></tr></thead>
     <tbody>
     {%- for r in b.bom %}{% set rid = "bom-" + (r.refs[0] | slug) %}
-      <tr id="{{ rid }}" data-item data-minor="{{ '1' if r.kind in ['resistor','capacitor','inductor','ferrite','test point','jumper','mounting hole','graphic','net tie','fiducial'] else '0' }}" data-text="{{ r.refs | join(' ') }} {{ r.value }} {{ r.description }} {{ r.footprint }} {{ r.mpn }} {{ r.manufacturer }}">
+      <tr id="{{ rid }}" data-item data-minor="{{ '1' if r.kind in ['resistor','capacitor','inductor','ferrite','test point','jumper','mounting hole','graphic','net tie','fiducial'] else '0' }}"{% if r.lcsc %} data-lcsc="{{ r.lcsc }}" data-qty="{{ r.qty }}"{% if r.dnp %} data-dnp{% endif %}{% endif %} data-text="{{ r.refs | join(' ') }} {{ r.value }} {{ r.description }} {{ r.footprint }} {{ r.mpn }} {{ r.manufacturer }}">
         <td class="lead-cell refs-cell"><span class="refs">{{ r.refs | refs(10) }}</span></td>
         <td data-l="Value"><b>{% if r.part_id %}<a href="{{ 'parts/' | rel }}#{{ r.part_id }}">{{ r.value }}</a>{% else %}{{ r.value }}{% endif %}</b>{% if r.mpn and r.mpn != r.value %}<br><span class="small muted">{{ r.mpn }}</span>{% endif %}{% if r.dnp %} <span class="badge draft">DNP</span>{% endif %}</td>
         <td data-l="Description">{{ r.description }}</td>
         <td data-l="Footprint"><span class="small">{{ r.footprint }}</span></td>
         <td data-l="Qty" class="num">{{ r.qty }}</td>
+        {%- if hasLcsc %}<td data-l="Unit price" class="num" data-unit></td><td data-l="Line total" class="num" data-line></td>{% endif %}
         <td data-l="Links">{% set dss = r.datasheets | byIds(kb.datasheets) %}{% for d in dss %}<a href="{{ d.href | rel }}">Datasheet</a> {% endfor %}{% if not dss.length and r.datasheet and r.datasheet.startsWith("http") %}<a href="{{ r.datasheet }}">Datasheet ↗</a> {% endif %}{% if r.lcsc %}<a href="https://www.lcsc.com/product-detail/{{ r.lcsc }}.html">LCSC</a>{% endif %}</td>
         <td class="cp-cell">{{ m.cp(rid, r.refs[0]) }}</td>
       </tr>
@@ -131,6 +133,9 @@ eleventyComputed:
   </table>
   </div>
   <p class="empty" data-none hidden>No parts match.</p>
+  {%- if hasLcsc %}
+  <p class="bom-total" data-bom-total><span class="muted small">Prices for parts with an LCSC number load when you scroll here.</span></p>
+  {%- endif %}
 </section>
 {%- endif %}
 
