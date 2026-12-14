@@ -26,6 +26,7 @@ CATEGORIES = {
     "guide": "Guide / app note",
     "standard": "Spec / standard",
     "research": "Research paper",
+    "reference": "Reference",
     "document": "Other document",
 }
 
@@ -328,7 +329,11 @@ class Pdfs:
 
         for part in reversed(PurePosixPath(rel).parent.parts):
             if part.lower() in by_folder:
-                return by_folder[part.lower()]
+                cat = by_folder[part.lower()]
+                # A category named only in the config still gets a group on the
+                # datasheets page, listed after the built-in ones.
+                CATEGORIES.setdefault(cat, cat.replace("_", " ").replace("-", " ").capitalize())
+                return cat
 
         return "document"
 
