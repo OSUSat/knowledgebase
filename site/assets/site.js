@@ -153,6 +153,8 @@
       const links = $$("a", box);
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
+        if (!box.classList.contains("open")) { if (input.value.trim()) render(); return; }
+        if (!links.length) return;
         sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
         links.forEach((l, i) => l.classList.toggle("sel", i === sel));
         links[sel]?.scrollIntoView({ block: "nearest" });
@@ -192,6 +194,33 @@
       if (h.startsWith("q-")) { input.value = h.slice(2); run(); }
     };
     input.addEventListener("input", () => { run(); try { history.replaceState(null, "", "#q-" + encodeURIComponent(input.value.trim())); } catch {} });
+    // ↑/↓ from the box moves through the results, Enter opens the one picked.
+    let sel = -1;
+    const pick = (links, i) => {
+      sel = i;
+      links.forEach((l, j) => l.closest(".hit").classList.toggle("sel", j === i));
+      if (i < 0) { input.focus(); return; }
+      links[i].focus({ preventScroll: true });
+      links[i].closest(".hit").scrollIntoView({ block: "nearest" });
+    };
+    page.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      const links = $$(".hit .t a", out);
+      if (!links.length) return;
+      e.preventDefault();
+      const cur = links.indexOf(document.activeElement);
+      const at = cur >= 0 ? cur : document.activeElement === input ? -1 : sel;
+      pick(links, Math.max(-1, Math.min(links.length - 1, at + (e.key === "ArrowDown" ? 1 : -1))));
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      const first = $(".hit .t a", out);
+      if (first) location.href = first.href;
+    });
+    out.addEventListener("focusout", () => requestAnimationFrame(() => {
+      if (!out.contains(document.activeElement)) $$(".hit.sel", out).forEach((h) => h.classList.remove("sel"));
+    }));
+    input.addEventListener("input", () => { sel = -1; });
     window.addEventListener("hashchange", fromHash);
     fromHash();
     input.focus();

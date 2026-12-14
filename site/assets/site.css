@@ -165,6 +165,8 @@ details[open] > summary::before { transform: rotate(90deg); }
 .list .t { font-weight: 600; font-size: 17px; }
 .list .t a { color: var(--ink); text-decoration: none; }
 .list .t a:hover { color: var(--link); text-decoration: underline; }
+.list > li.hit.sel { background: var(--panel); box-shadow: -10px 0 0 var(--panel); }
+.list > li.hit.sel .t a { color: var(--link); outline: none; }
 .list p { margin: 4px 0 6px; color: var(--soft); }
 .list .meta { font-size: 14px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }

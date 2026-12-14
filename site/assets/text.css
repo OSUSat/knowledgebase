@@ -45,6 +45,8 @@
 [data-look=text] .results { border-radius: 0; box-shadow: none; border-color: var(--rule); }
 [data-look=text] .results a { color: var(--link); }
 [data-look=text] .results .k, [data-look=text] .results .x { color: var(--soft); }
+[data-look=text] .results a:hover, [data-look=text] .results a.sel { background: #1e2430; box-shadow: inset 3px 0 0 var(--link); }
+[data-look=text] .list > li.hit.sel { background: #1e2430; box-shadow: -10px 0 0 #1e2430, -13px 0 0 var(--link); }
 [data-look=text] .results mark, [data-look=text] .hit mark { background: #3a3220; }
 [data-look=text] .crumbs { font-size: 13px; }
 [data-look=text] .crumbs a { color: var(--link); text-decoration: none; }
