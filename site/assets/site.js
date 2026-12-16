@@ -420,6 +420,15 @@
     // ------------------------------------------------------------ BOM prices (loaded when the BOM is near)
     // Unit prices come from jlcsearch (a community mirror of the JLCPCB/LCSC
     // parts library), the one source that answers browsers directly.
+    // Loading fees follow JLCPCB Economic PCBA: basic and preferred extended
+    // parts load free, every other extended part costs a fee once per order.
+    // Check https://jlcpcb.com/help/article/pcb-assembly-price if this changes.
+    const EXTENDED_FEE = 3;
+    const TIER = {
+        basic: "Basic",
+        preferred: "Preferred ext.",
+        extended: "Extended",
+    };
     for (const box of $$("[data-bom]")) {
         const totalEl = $("[data-bom-total]", box);
         const rows = $$("tr[data-lcsc]", box);
@@ -430,31 +439,38 @@
                 minimumFractionDigits: min,
                 maximumFractionDigits: n < 0.1 ? 4 : n < 10 ? 3 : 2,
             });
-        const CACHE = "kb-lcsc-price:";
+        const CACHE = "kb-lcsc-part:";
         const DAY = 864e5;
         const price = async (pn) => {
             try {
                 const hit = JSON.parse(
                     localStorage.getItem(CACHE + pn) || "null",
                 );
-                if (hit && Date.now() - hit.t < DAY) return hit.p;
+                if (hit && Date.now() - hit.t < DAY) return hit.v;
             } catch {}
             const r = await fetch(
                 `https://jlcsearch.tscircuit.com/api/search?q=${encodeURIComponent(pn)}&limit=1`,
             );
             if (!r.ok) throw new Error(r.status);
             const c = (await r.json()).components?.[0];
-            const p =
+            const v =
                 c && "C" + c.lcsc === pn && typeof c.price === "number"
-                    ? c.price
+                    ? {
+                          p: c.price,
+                          tier: c.is_basic
+                              ? "basic"
+                              : c.is_preferred
+                                ? "preferred"
+                                : "extended",
+                      }
                     : null;
             try {
                 localStorage.setItem(
                     CACHE + pn,
-                    JSON.stringify({ t: Date.now(), p }),
+                    JSON.stringify({ t: Date.now(), v }),
                 );
             } catch {}
-            return p;
+            return v;
         };
         const load = async () => {
             totalEl.innerHTML = `<span class="muted small">Loading LCSC prices… 0 of ${rows.length}</span>`;
@@ -462,6 +478,7 @@
                 priced = 0,
                 done = 0;
             const missing = [];
+            const extended = new Set();
             const queue = [...rows];
             const worker = async () => {
                 for (let tr; (tr = queue.shift());) {
@@ -469,24 +486,26 @@
                     const qty = Number(tr.dataset.qty) || 0;
                     const unit = $("[data-unit]", tr),
                         line = $("[data-line]", tr);
-                    let p = null;
+                    let v = null;
                     try {
-                        p = await price(pn);
+                        v = await price(pn);
                     } catch {}
-                    if (p == null) {
+                    if (v == null) {
                         missing.push(pn);
                         unit.innerHTML =
                             '<span class="muted" title="No price found for ' +
                             esc(pn) +
                             '">—</span>';
                     } else {
-                        unit.textContent = usd(p);
+                        const { p, tier } = v;
+                        unit.innerHTML = `${usd(p)}<br><span class="tier ${tier}">${TIER[tier]}</span>`;
                         line.textContent = usd(p * qty);
                         if (tr.hasAttribute("data-dnp"))
                             line.classList.add("muted");
                         else {
                             total += p * qty;
                             priced++;
+                            if (tier === "extended") extended.add(pn);
                         }
                     }
                     totalEl.innerHTML = `<span class="muted small">Loading LCSC prices… ${++done} of ${rows.length}</span>`;
@@ -496,8 +515,11 @@
             const all = $$("tr[data-item]", box).filter(
                 (tr) => !tr.hasAttribute("data-dnp"),
             ).length;
+            const fees = extended.size * EXTENDED_FEE;
             totalEl.innerHTML =
-                `<b>Estimated parts cost per board: ${usd(total)}</b><br><span class="muted small">` +
+                `<b>Estimated parts cost per board: ${usd(total)}</b><br>` +
+                `<b>Extended part loading fees: ${usd(fees)}</b> <span class="muted small">(${extended.size} extended part${extended.size === 1 ? "" : "s"} × ${usd(EXTENDED_FEE)})</span><br>` +
+                `<b>Estimated total: ${usd(total + fees)}</b><br><span class="muted small">` +
                 `${priced} of ${all} could be priced. ` +
                 (all > priced
                     ? "Parts without LCSC PN are not counted. "
@@ -505,7 +527,7 @@
                 (missing.length
                     ? `No price for ${missing.map(esc).join(", ")}. `
                     : "") +
-                "DNP parts are not included in the total.</span>";
+                "DNP parts are not included in the totals. </span>";
         };
         if (!("IntersectionObserver" in window)) {
             load();
