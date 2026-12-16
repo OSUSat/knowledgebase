@@ -15,28 +15,21 @@ title: Home
     <p class="lead">{{ kb.build.site.tagline }}</p>
     <form class="search" role="search" autocomplete="off">
       <label class="sr" for="q-home">Search</label>
-      <input id="q-home" type="search" placeholder="Try “LTC4162”, “schematic review” or “EPS”" enterkeyhint="search">
+      <input id="q-home" type="search" placeholder="Try 'LTC4162', 'schematic review' or 'EPS'" enterkeyhint="search">
       <div class="results" role="listbox"></div>
     </form>
     <div class="tasks">
       <a href="{{ 'work/' | rel }}">Find something to work on<span>{{ goodFirst.length | plural("good first issue") }}, {{ reviews.length }} design reviews</span></a>
-      <a href="{{ 'standards/' | rel }}">Find a standard<span>Guidelines, checklists, templates, ICDs</span></a>
-      <a href="{{ 'datasheets/' | rel }}">Find a datasheet<span>{{ kb.datasheets.length }} PDFs, linked to the boards that use them</span></a>
-      <a href="{{ 'subsystems/' | rel }}#who-to-talk-to">Find who to talk to<span>Delegates for every subsystem</span></a>
+      <a href="{{ 'standards/' | rel }}">Find a standard<span>Guidelines, checklists, templates, ICDs, etc.</span></a>
+      <a href="{{ 'datasheets/' | rel }}">Find a datasheet<span>{{ kb.datasheets.length }} datasheets</span></a>
+      <a href="{{ 'subsystems/' | rel }}#who-to-talk-to">Find who to talk to<span>Identify a delegate</span></a>
     </div>
   </div>
   <figure style="margin:0">
     {{ m.graph("wide") }}{{ m.graph("tall") }}
-    <figcaption class="legend"><span><i></i>Has an ICD</span><span><i class="d"></i>No ICD yet</span><span>Tap a subsystem to open it</span><a class="badge legend-go" href="{{ 'subsystems/' | rel }}">All subsystems →</a></figcaption>
+    <figcaption class="legend"><span><i></i>ICD</span><span><i class="d"></i>No ICD</span><span>Click a subsystem to go to it</span><a class="badge legend-go" href="{{ 'subsystems/' | rel }}">All subsystems →</a></figcaption>
   </figure>
 </section>
-
-<div class="stats">
-  <div><b>{{ kb.subsystems.length }}</b><span>subsystems</span></div>
-  <div><b>{{ boards.length }}</b><span>boards</span></div>
-  <div><b>{{ kb.cad.length }}</b><span>STEP models</span></div>
-  <div><b>{{ openIssues.length }}</b><span>open issues</span></div>
-</div>
 
 <section class="sec">
   {{ m.head("subsystems", "Subsystems", "All subsystems →", "subsystems/" | rel) }}
@@ -58,7 +51,7 @@ title: Home
 
 <section class="sec">
   {{ m.head("boards", "Boards", "All hardware →", "hardware/" | rel) }}
-  <p class="muted small" style="margin:-4px 0 12px">Latest revision of each subsystem’s main board. Older revisions, battery contacts and other accessory boards are under <a href="{{ 'hardware/' | rel }}">All hardware</a>.</p>
+  <p class="muted small" style="margin:-4px 0 12px">Latest subsystem boards, older revisions and other accessory boards are found in <a href="{{ 'hardware/' | rel }}">All hardware</a>.</p>
   <div class="grid">
   {%- for b in boards | where("current", true) %}{{ m.boardCard(b) }}{% endfor %}
   </div>

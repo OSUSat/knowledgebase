@@ -18,7 +18,7 @@
 {%- macro graph(layout, here, linked) -%}
 {%- set g = kb.graph -%}{%- set L = g.layouts[layout] -%}
 <svg class="graph graph-{{ layout }}" viewBox="0 0 {{ L.width }} {{ L.height }}" role="img" aria-labelledby="gt-{{ layout }}">
-  <title id="gt-{{ layout }}">How the subsystems connect. Solid lines have an interface control document; dashed lines do not yet.{% if linked %} Hover or tap a line for details.{% endif %}</title>
+  <title id="gt-{{ layout }}">How the subsystems connect.</title>
   {%- for e in g.edges %}
   {%- if linked %}{% set a = kb.subsystems | find("key", e.a) %}{% set b = kb.subsystems | find("key", e.b) %}
   {%- set pair = a.short + " ↔ " + b.short %}{% set what = e.what | join("; ") %}

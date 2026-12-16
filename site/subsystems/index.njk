@@ -7,7 +7,7 @@ crumbs: [["", "Subsystems"]]
 {%- import "m.njk" as m with context -%}
 {%- set withIcd = kb.graph.edges | where("icd") -%}
 <h1>Subsystems</h1>
-<p class="lead">Click a subsystem to go to it. Hover or tap a line on the graph to see interfaces between subsystems and the respective ICD.</p>
+<p class="lead">Click a subsystem to go to it. Hover or click on a line on the graph to see the interfaces between subsystems and the respective ICD.</p>
 
 <section class="sec map-sec" id="map">
   <div class="map-wrap">
@@ -16,15 +16,15 @@ crumbs: [["", "Subsystems"]]
   </div>
   <p class="legend"><span><i></i>Covered by an ICD</span><span><i class="d"></i>No ICD yet</span></p>
   <details class="ifaces" id="interfaces">
-    <summary>All interfaces <span class="muted">· {{ kb.graph.edges.length }} boundaries, {{ withIcd.length }} with an ICD, {{ kb.graph.edges.length - withIcd.length }} still need one</span></summary>
+    <summary>All interfaces <span class="muted">· {{ kb.graph.edges.length }} interfaces, {{ withIcd.length }} with ICD, {{ kb.graph.edges.length - withIcd.length }} without </span></summary>
     <div class="scroll table-wrap">
   <table class="stack">
-    <thead><tr><th>Between</th><th>What crosses</th><th>Interface control document</th><th></th></tr></thead>
+    <thead><tr><th>Between</th><th>Crosses</th><th>Interface control document</th><th></th></tr></thead>
     <tbody>
     {%- for e in kb.graph.edges %}{% set a = kb.subsystems | find("key", e.a) %}{% set b = kb.subsystems | find("key", e.b) %}
       <tr id="{{ e.id }}">
         <td class="lead-cell"><a href="{{ a.url | rel }}">{{ a.short }}</a> ↔ <a href="{{ b.url | rel }}">{{ b.short }}</a></td>
-        <td data-l="What crosses">{{ e.what | join("; ") or "—" }}</td>
+        <td data-l="Crosses">{{ e.what | join("; ") or "—" }}</td>
         <td data-l="ICD">{% if e.icd and e.icd.url %}<a href="{{ e.icd.url | rel }}">{{ e.icd.title }}</a>{% elif e.icd %}{{ e.icd.path }}{% else %}<span class="badge draft">Needs an ICD</span>{% endif %}</td>
         <td class="cp-cell">{{ m.cp(e.id, a.short + " to " + b.short + " interface") }}</td>
       </tr>
@@ -50,5 +50,5 @@ crumbs: [["", "Subsystems"]]
     </article>
   {%- endfor %}
   </div>
-  <p style="margin-top: 20px;" class="small muted">Delegates review work against the standards and answer questions for their subsystem; you can work on any of them. <a href="{{ 'about/' | rel }}#become-a-delegate">How to become a delegate</a> · <a href="{{ 'about/' | rel }}#open-hours">Open hours</a></p>
+  <p style="margin-top: 20px;" class="small muted">Delegates review work and answer questions for their subsystem. <a href="{{ 'about/' | rel }}#become-a-delegate">How to become a delegate</a> · <a href="{{ 'about/' | rel }}#open-hours">Open hours</a></p>
 </section>

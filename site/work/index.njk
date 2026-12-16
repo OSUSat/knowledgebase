@@ -11,7 +11,7 @@ crumbs: [["", "Find work"]]
 {%- set rest = open | where("good_first", false) | where("design_review", false) -%}
 {%- set prs = kb.issues | where("is_pr", true) | where("design_review", false) -%}
 <h1>Find work</h1>
-<p class="lead">Issues on GitHub, sorted by subsystems so you can find a place to jump in. Reach out to the Subsystem delegate for the work you choose</p>
+<p class="lead">Issues on GitHub. Reach out to the Subsystem delegate for the work you choose</p>
 {%- if kb.build.issues_fetched %}
 <p class="small muted">Issues as of {{ kb.build.issues_fetched | replace("T", " ") | replace("Z", " UTC") }}. <a href="{{ kb.build.repo_url }}/issues">Open the full list on GitHub</a> · <a href="{{ kb.build.new_issue }}">Open a new issue</a></p>
 {%- else %}
@@ -27,7 +27,7 @@ crumbs: [["", "Find work"]]
 
   <section class="sec" data-group>
     {{ m.head("good-first-issues", "Good first issues") }}
-    <p class="muted">Meant for newcomers. A great way to learn how the team works.</p>
+    <p class="muted">Meant for newcomers. A good way to learn how the team works.</p>
     <ul class="list">{% for i in goodFirst %}{{ m.issueRow(i) }}{% endfor %}</ul>
   </section>
 

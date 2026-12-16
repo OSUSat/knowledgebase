@@ -627,13 +627,7 @@
             tip.replaceChildren(
                 line("b", "", a.dataset.a),
                 line("div", "", a.dataset.what),
-                line(
-                    "div",
-                    "i",
-                    has
-                        ? "ICD: " + a.dataset.icd
-                        : "No ICD yet — work across this boundary needs one",
-                ),
+                line("div", "i", has ? "ICD: " + a.dataset.icd : "No ICD yet"),
                 line(
                     "div",
                     "go",

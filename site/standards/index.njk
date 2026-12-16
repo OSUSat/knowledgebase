@@ -7,7 +7,7 @@ crumbs: [["", "Standards & docs"]]
 {%- import "m.njk" as m with context -%}
 {%- set statusLabels = { "active": "Active", "draft": "Draft", "superseded": "Superseded" } -%}
 <h1>Standards &amp; documents</h1>
-<p class="lead">Guidelines, checklists, templates, ICDs, and specs in the repo. Design reviews use these.</p>
+<p class="lead">Guidelines, checklists, templates, ICDs, and specs</p>
 
 <div data-filter>
   <div class="filters">
@@ -25,7 +25,7 @@ crumbs: [["", "Standards & docs"]]
 
 <section class="sec">
   {{ m.head("adding-a-document", "Adding a document") }}
-  <p>Put a Markdown file in <code>documentation/</code> (program-wide) or <code>&lt;subsystem&gt;/documentation/</code>. It appears here on the next build. Must have a header with this format:</p>
+  <p>Put a Markdown file in <code>documentation/</code> (program-wide) or <code>&lt;subsystem&gt;/documentation/</code>.</p>
 <pre><code>---
 title: Schematic &amp; Layout Design Guidelines
 type: design-guideline   # standard | design-guideline | checklist | template | icd | atp | trade-study | process | rfc
@@ -34,5 +34,5 @@ status: active           # draft | active | superseded
 authors: [github-handle]
 updated: 2026-12-07
 ---</code></pre>
-  <p class="small muted">{{ kb.health.docs_without_header.length }} of {{ kb.docs.length }} documents don't have a header yet; their details were inferred from where they live and their git history. Each document page shows the header it should get.</p>
+  <p class="small muted">{{ kb.health.docs_without_header.length }} of {{ kb.docs.length }} documents don't have a header yet</p>
 </section>

@@ -11,12 +11,12 @@ crumbs: [["", "About"]]
 <p class="lead">The knowledge base is generated from the <a href="{{ kb.build.repo_url }}">{{ kb.build.repo }}</a> repository.</p>
 
 <section class="sec">
-  {{ m.head("how-it-works", "How it's built") }}
+  {{ m.head("how-it-works", "Build Steps") }}
   <ol>
     <li><b>Walk the repo</b> A build step looks at what's in the repository: Markdown, KiCad projects, PDFs, STEP files, firmware folders, etc.</li>
-    <li><b>Interpret</b> Documents are sorted by their header. PDFs are sorted by the folder they're in and matched to parts on the boards. Issues are linked to subsystems</li>
-    <li><b>Render</b> KiCad shows each board in 3D and exports every schematic sheet and the bill of materials. STEP files become web 3D models</li>
-    <li><b>Publish</b> A static site generator turns all of that into the knowledge base site, which is deployed on GitHub Pages</li>
+    <li><b>Interpret</b> Documents, PDFs, Issues, CAD, firmware, and boards are all sorted and linked</li>
+    <li><b>Render</b> KiCad renders boards in 3D and exports schematic sheets and the BOM. STEP files become web 3D models</li>
+    <li><b>Publish</b> A static site generator turns artifacts into the knowledge base site, which is deployed on GitHub Pages</li>
   </ol>
 </section>
 
@@ -25,7 +25,7 @@ crumbs: [["", "About"]]
   <div class="grid">
     <div class="panel"><h3>A document</h3><p>Edit the Markdown file in the repo</p></div>
     <div class="panel"><h3>A datasheet</h3><p>Add the PDF to <code>&lt;subsystem&gt;/&lt;version&gt;/documentation/datasheets/</code>, named after the part number</p></div>
-    <div class="panel"><h3>A board</h3><p>Commit your updates to the KiCad project. Renders, schematics and the BOM appear on the next generation.</p></div>
+    <div class="panel"><h3>A board</h3><p>Commit your updates to the KiCad project. Renders, schematics and the BOM are updated automatically.</p></div>
     <div class="panel"><h3>CAD</h3><p>Commit STEP files under <code>structures/</code></p></div>
   </div>
 </section>
@@ -43,7 +43,7 @@ crumbs: [["", "About"]]
 
 <section class="sec">
   {{ m.head("open-hours", "Open hours") }}
-  <p>Optional drop-in co-working sessions, like informal office hours. Any steward can host one. Come to work alongside others, ask questions or get a design review. Times are posted as events in the Discord server.</p>
+  <p>Optional drop-in co-working sessions, like informal office hours. Come to work alongside others, ask questions or get a design review. Times can be found using events in the Discord server.</p>
 </section>
 
 <section class="sec">
